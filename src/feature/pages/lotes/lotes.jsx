@@ -1,7 +1,6 @@
-
 import React, { useState } from "react";
 
-// Datos iniciales de demostración
+// DATOS INICIALES
 const datosIniciales = [
   {
     id: 1,
@@ -75,17 +74,20 @@ const datosIniciales = [
   },
 ];
 
+// PRODUCTOS
 const productos = [
   { id: "1", nombre: "Serum facial" },
   { id: "2", nombre: "Crema hidratante" },
   { id: "3", nombre: "Aceite corporal" },
 ];
 
+// PROVEEDORES
 const proveedores = [
   { id: "1", nombre: "Belleza Natural" },
   { id: "2", nombre: "Cosméticos Doris" },
 ];
 
+// FORMULARIO VACÍO
 const formularioVacio = {
   producto_id: "",
   proveedor_id: "",
@@ -98,31 +100,118 @@ const formularioVacio = {
   estado: "Activo",
 };
 
-// Iconos de línea usados en Gestión de compras.
+// ==========================================
+// ICONOS SVG
+// ==========================================
+
 const Svg = ({ children, className = "h-5 w-5" }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-    strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
     {children}
   </svg>
 );
-const IconPlus = () => <Svg><path d="M12 5v14M5 12h14" /></Svg>;
-const IconEdit = () => <Svg><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></Svg>;
-const IconTrash = () => <Svg><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></Svg>;
-const IconSearch = () => <Svg><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></Svg>;
-const IconCheck = () => <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></Svg>;
-const IconInactive = () => <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Svg>;
 
-const focus = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]";
-const control = `rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-[15px] text-[#3D2C33] ${focus}`;
-const iconBtn = `grid h-9 w-9 place-items-center rounded-[10px] border border-[#F4D4E0] bg-white text-[#B83A6E] hover:bg-[#F4D4E0] ${focus}`;
-const celda = "whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3";
+const IconPlus = () => (
+  <Svg>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
+// NUEVO ICONO PARA CONSULTAR
+const IconEye = () => (
+  <Svg>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+const IconEdit = () => (
+  <Svg>
+    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+  </Svg>
+);
+
+const IconTrash = () => (
+  <Svg>
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+  </Svg>
+);
+
+const IconSearch = () => (
+  <Svg>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-4-4" />
+  </Svg>
+);
+
+const IconCheck = () => (
+  <Svg className="h-3.5 w-3.5">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12l3 3 5-6" />
+  </Svg>
+);
+
+const IconInactive = () => (
+  <Svg className="h-3.5 w-3.5">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9 9l6 6M15 9l-6 6" />
+  </Svg>
+);
+
+// ==========================================
+// ESTILOS GENERALES
+// ==========================================
+
+const focus =
+  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]";
+
+const control = `
+  rounded-[10px] border-[1.5px] border-[#D9BCC8]
+  bg-white px-3 py-2.5 text-[15px] text-[#3D2C33]
+  ${focus}
+`;
+
+const iconBtn = `
+  grid h-11 w-11 shrink-0 place-items-center
+  rounded-xl border border-[#F4D4E0]
+  bg-white text-[#B83A6E]
+  hover:bg-[#F4D4E0] transition-colors
+  ${focus}
+`;
+
+const celda =
+  "whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3";
+
+const campo =
+  "rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]";
+
+const etiqueta = "flex flex-col gap-2 text-sm font-semibold";
+
+// COMPONENTE DEL ESTADO
 const EstadoLote = ({ estado }) => (
-  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-    estado === "Activo" ? "bg-[#E3F3EA] text-[#1F5A43]" : "bg-[#FCE4E7] text-[#8E1F2B]"
-  }`}>
-    {estado === "Activo" ? <IconCheck /> : <IconInactive />} {estado}
+  <span
+    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+      estado === "Activo"
+        ? "bg-[#E3F3EA] text-[#1F5A43]"
+        : "bg-[#FCE4E7] text-[#8E1F2B]"
+    }`}
+  >
+    {estado === "Activo" ? <IconCheck /> : <IconInactive />}
+    {estado}
   </span>
 );
+
+// ==========================================
+// COMPONENTE PRINCIPAL
+// ==========================================
 
 export const Lotes = () => {
   const [lotes, setLotes] = useState(datosIniciales);
@@ -133,7 +222,22 @@ export const Lotes = () => {
   const [formulario, setFormulario] = useState(formularioVacio);
   const [mensaje, setMensaje] = useState("");
 
-  // Actualizar campos del formulario
+  // NUEVO ESTADO PARA CONSULTAR LOS LOTES
+  const [loteSeleccionado, setLoteSeleccionado] = useState(null);
+
+  // ==========================================
+  // CONSULTAR LOTE
+  // ==========================================
+
+  const verLote = (lote) => {
+    setLoteSeleccionado(lote);
+  };
+
+  const cerrarDetalle = () => {
+    setLoteSeleccionado(null);
+  };
+
+  // ACTUALIZAR CAMPOS
   const manejarCambio = (e) => {
     const { name, value } = e.target;
 
@@ -143,7 +247,7 @@ export const Lotes = () => {
     }));
   };
 
-  // Abrir formulario para crear
+  // REGISTRAR NUEVO LOTE
   const nuevoLote = () => {
     setFormulario({ ...formularioVacio });
     setEditando(null);
@@ -151,7 +255,7 @@ export const Lotes = () => {
     setModalAbierto(true);
   };
 
-  // Abrir formulario para editar
+  // EDITAR LOTE
   const editarLote = (lote) => {
     setFormulario({
       producto_id: lote.producto_id,
@@ -170,7 +274,7 @@ export const Lotes = () => {
     setModalAbierto(true);
   };
 
-  // Guardar lote
+  // GUARDAR LOTE
   const guardarLote = (e) => {
     e.preventDefault();
 
@@ -178,7 +282,9 @@ export const Lotes = () => {
     const disponible = Number(formulario.cantidad_disponible);
 
     if (formulario.fecha_vencimiento < formulario.fecha_fabricacion) {
-      setMensaje("La fecha de vencimiento no puede ser anterior a la fabricación.");
+      setMensaje(
+        "La fecha de vencimiento no puede ser anterior a la fabricación."
+      );
       return;
     }
 
@@ -232,7 +338,7 @@ export const Lotes = () => {
     setMensaje("");
   };
 
-  // Eliminar lote
+  // ELIMINAR LOTE
   const eliminarLote = (id) => {
     const confirmar = window.confirm(
       "¿Estás seguro de eliminar este lote?"
@@ -245,7 +351,7 @@ export const Lotes = () => {
     }
   };
 
-  // Buscar y filtrar
+  // BUSCAR Y FILTRAR LOTES
   const lotesFiltrados = lotes.filter((lote) => {
     const texto = [
       lote.codigo_lote,
@@ -266,7 +372,9 @@ export const Lotes = () => {
     return coincideBusqueda && coincideEstado;
   });
 
+  // ESTADÍSTICAS
   const totalLotes = lotes.length;
+
   const lotesActivos = lotes.filter(
     (lote) => lote.estado === "Activo"
   ).length;
@@ -274,131 +382,428 @@ export const Lotes = () => {
   const lotesVencidos = lotes.filter(
     (lote) =>
       lote.fecha_vencimiento <
-      new Date().toLocaleDateString("en-CA") &&
+        new Date().toLocaleDateString("en-CA") &&
       lote.estado === "Activo"
   ).length;
 
+  // ==========================================
+  // BOTONES DE ACCIONES
+  // ==========================================
+
+  const renderAcciones = (lote, movil = false) => (
+    <div className={`flex gap-2 ${movil ? "justify-end" : ""}`}>
+
+      {/* CONSULTAR */}
+      <button
+        type="button"
+        onClick={() => verLote(lote)}
+        title="Ver detalles"
+        aria-label={`Ver detalles del lote ${lote.codigo_lote}`}
+        className={iconBtn}
+      >
+        <IconEye />
+      </button>
+
+      {/* EDITAR */}
+      <button
+        type="button"
+        onClick={() => editarLote(lote)}
+        title="Editar"
+        aria-label={`Editar lote ${lote.codigo_lote}`}
+        className={iconBtn}
+      >
+        <IconEdit />
+      </button>
+
+      {/* ELIMINAR */}
+      <button
+        type="button"
+        onClick={() => eliminarLote(lote.id)}
+        title="Eliminar"
+        aria-label={`Eliminar lote ${lote.codigo_lote}`}
+        className={`${iconBtn} !text-[#B3261E]`}
+      >
+        <IconTrash />
+      </button>
+
+    </div>
+  );
+
   return (
     <section className="space-y-6 text-[15px] text-[#3D2C33]">
-      {/* Encabezado idéntico en estilo a Gestión de compras */}
+
+      {/* ENCABEZADO */}
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Compras › Gestión de lotes</p>
-        <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Gestión de lotes</h1>
+        <p className="text-[13px] text-[#6B5A64]">
+          Inicio › Compras › Gestión de lotes
+        </p>
+
+        <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
+          Gestión de lotes
+        </h1>
+
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
           Controla los productos, cantidades y fechas de vencimiento.
         </p>
       </header>
 
-      {/* Estadísticas originales, conservadas */}
+      {/* ESTADÍSTICAS */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
         <div className="rounded-xl border border-[#F4D4E0] bg-white p-5">
-          <p className="text-sm text-[#6B5A64]">Total de lotes</p>
-          <h2 className="mt-2 text-3xl font-bold">{totalLotes}</h2>
+          <p className="text-sm text-[#6B5A64]">
+            Total de lotes
+          </p>
+          <h2 className="mt-2 text-3xl font-bold">
+            {totalLotes}
+          </h2>
         </div>
+
         <div className="rounded-xl border border-[#F4D4E0] bg-white p-5">
-          <p className="text-sm text-[#6B5A64]">Lotes activos</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#1F5A43]">{lotesActivos}</h2>
+          <p className="text-sm text-[#6B5A64]">
+            Lotes activos
+          </p>
+          <h2 className="mt-2 text-3xl font-bold text-[#1F5A43]">
+            {lotesActivos}
+          </h2>
         </div>
+
         <div className="rounded-xl border border-[#F4D4E0] bg-white p-5">
-          <p className="text-sm text-[#6B5A64]">Lotes vencidos</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#8E1F2B]">{lotesVencidos}</h2>
+          <p className="text-sm text-[#6B5A64]">
+            Lotes vencidos
+          </p>
+          <h2 className="mt-2 text-3xl font-bold text-[#8E1F2B]">
+            {lotesVencidos}
+          </h2>
         </div>
+
       </div>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
-        {/* Barra de herramientas */}
+
+        {/* BARRA DE HERRAMIENTAS */}
         <div className="flex flex-wrap gap-3 border-b border-[#F4D4E0] p-4">
+
           <div className="relative min-w-[200px] flex-1">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B5A64]"><IconSearch /></span>
-            <input type="search" placeholder="Buscar lote, producto o proveedor"
-              aria-label="Buscar lotes" value={busqueda}
+
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B5A64]">
+              <IconSearch />
+            </span>
+
+            <input
+              type="search"
+              placeholder="Buscar lote, producto o proveedor"
+              aria-label="Buscar lotes"
+              value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className={`w-full pl-10 ${control}`} />
+              className={`${control} w-full pl-10`}
+            />
+
           </div>
-          <select aria-label="Filtrar por estado" value={filtroEstado}
-            onChange={(e) => setFiltroEstado(e.target.value)} className={control}>
+
+          <select
+            aria-label="Filtrar por estado"
+            value={filtroEstado}
+            onChange={(e) => setFiltroEstado(e.target.value)}
+            className={control}
+          >
             <option value="Todos">Estado: Todos</option>
             <option value="Activo">Activos</option>
             <option value="Inactivo">Inactivos</option>
           </select>
-          <button type="button" onClick={nuevoLote}
-            className={`inline-flex items-center gap-2 rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}>
-            <IconPlus /> Nuevo lote
+
+          <button
+            type="button"
+            onClick={nuevoLote}
+            className={`inline-flex items-center gap-2 rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+          >
+            <IconPlus />
+            Nuevo lote
           </button>
+
         </div>
 
-        {/* Tabla para escritorio */}
+        {/* TABLA PARA COMPUTADORES */}
         <div className="hidden overflow-x-auto md:block">
+
           <table className="w-full border-collapse text-left">
+
             <thead>
               <tr className="text-[13px] font-semibold text-[#6B5A64]">
-                {['Código', 'Producto', 'Proveedor', 'Fabricación', 'Vencimiento', 'Disponible', 'Estado', 'Acciones'].map((titulo) => (
-                  <th key={titulo} className="border-b border-[#F4D4E0] px-4 py-3">{titulo}</th>
+
+                {[
+                  "Código",
+                  "Producto",
+                  "Proveedor",
+                  "Fabricación",
+                  "Vencimiento",
+                  "Disponible",
+                  "Estado",
+                  "Acciones",
+                ].map((titulo) => (
+                  <th
+                    key={titulo}
+                    className="border-b border-[#F4D4E0] px-4 py-3"
+                  >
+                    {titulo}
+                  </th>
                 ))}
+
               </tr>
             </thead>
+
             <tbody>
+
               {lotesFiltrados.map((lote) => (
-                <tr key={lote.id} className="hover:bg-[#FDF6F8]">
-                  <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{lote.codigo_lote}</code></td>
-                  <td className={`${celda} font-semibold`}>{lote.producto}</td>
-                  <td className={celda}>{lote.proveedor}</td>
-                  <td className={celda}>{lote.fecha_fabricacion}</td>
-                  <td className={celda}>{lote.fecha_vencimiento}</td>
-                  <td className={`${celda} tabular-nums`}>{lote.cantidad_disponible}</td>
-                  <td className={celda}><EstadoLote estado={lote.estado} /></td>
+                <tr
+                  key={lote.id}
+                  className="hover:bg-[#FDF6F8]"
+                >
+
                   <td className={celda}>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => editarLote(lote)} title="Editar" aria-label={`Editar lote ${lote.codigo_lote}`} className={iconBtn}><IconEdit /></button>
-                      <button type="button" onClick={() => eliminarLote(lote.id)} title="Eliminar" aria-label={`Eliminar lote ${lote.codigo_lote}`} className={`${iconBtn} !text-[#B3261E]`}><IconTrash /></button>
-                    </div>
+                    <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">
+                      {lote.codigo_lote}
+                    </code>
                   </td>
+
+                  <td className={`${celda} font-semibold`}>
+                    {lote.producto}
+                  </td>
+
+                  <td className={celda}>
+                    {lote.proveedor}
+                  </td>
+
+                  <td className={celda}>
+                    {lote.fecha_fabricacion}
+                  </td>
+
+                  <td className={celda}>
+                    {lote.fecha_vencimiento}
+                  </td>
+
+                  <td className={`${celda} tabular-nums`}>
+                    {lote.cantidad_disponible}
+                  </td>
+
+                  <td className={celda}>
+                    <EstadoLote estado={lote.estado} />
+                  </td>
+
+                  <td className={celda}>
+                    {renderAcciones(lote)}
+                  </td>
+
                 </tr>
               ))}
+
               {lotesFiltrados.length === 0 && (
-                <tr><td colSpan="8" className="p-10 text-center text-[#6B5A64]">No se encontraron lotes.</td></tr>
+                <tr>
+                  <td
+                    colSpan="8"
+                    className="p-10 text-center text-[#6B5A64]"
+                  >
+                    No se encontraron lotes.
+                  </td>
+                </tr>
               )}
+
             </tbody>
           </table>
+
         </div>
 
-        {/* Tarjetas para celulares, como en Gestión de compras */}
+        {/* TARJETAS PARA CELULARES */}
         <div className="space-y-3 p-3 md:hidden">
+
           {lotesFiltrados.map((lote) => (
-            <article key={lote.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
+            <article
+              key={lote.id}
+              className="rounded-xl border border-[#F4D4E0] bg-white p-3.5"
+            >
+
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
-                <span>{lote.codigo_lote}</span><EstadoLote estado={lote.estado} />
+                <span>{lote.codigo_lote}</span>
+                <EstadoLote estado={lote.estado} />
               </header>
+
               <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                <dt className="text-[#6B5A64]">Producto</dt><dd className="text-right">{lote.producto}</dd>
-                <dt className="text-[#6B5A64]">Proveedor</dt><dd className="text-right">{lote.proveedor}</dd>
-                <dt className="text-[#6B5A64]">Fabricación</dt><dd className="text-right">{lote.fecha_fabricacion}</dd>
-                <dt className="text-[#6B5A64]">Vencimiento</dt><dd className="text-right">{lote.fecha_vencimiento}</dd>
-                <dt className="text-[#6B5A64]">Disponible</dt><dd className="text-right font-semibold">{lote.cantidad_disponible}</dd>
+
+                <dt className="text-[#6B5A64]">Producto</dt>
+                <dd className="text-right">{lote.producto}</dd>
+
+                <dt className="text-[#6B5A64]">Proveedor</dt>
+                <dd className="text-right">{lote.proveedor}</dd>
+
+                <dt className="text-[#6B5A64]">Fabricación</dt>
+                <dd className="text-right">
+                  {lote.fecha_fabricacion}
+                </dd>
+
+                <dt className="text-[#6B5A64]">Vencimiento</dt>
+                <dd className="text-right">
+                  {lote.fecha_vencimiento}
+                </dd>
+
+                <dt className="text-[#6B5A64]">Disponible</dt>
+                <dd className="text-right font-semibold">
+                  {lote.cantidad_disponible}
+                </dd>
+
               </dl>
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => editarLote(lote)} title="Editar" aria-label={`Editar lote ${lote.codigo_lote}`} className={`${iconBtn} !h-11 !w-11`}><IconEdit /></button>
-                <button type="button" onClick={() => eliminarLote(lote.id)} title="Eliminar" aria-label={`Eliminar lote ${lote.codigo_lote}`} className={`${iconBtn} !h-11 !w-11 !text-[#B3261E]`}><IconTrash /></button>
-              </div>
+
+              {renderAcciones(lote, true)}
+
             </article>
           ))}
-          {lotesFiltrados.length === 0 && <p className="py-8 text-center text-[#6B5A64]">No se encontraron lotes.</p>}
+
+          {lotesFiltrados.length === 0 && (
+            <p className="py-8 text-center text-[#6B5A64]">
+              No se encontraron lotes.
+            </p>
+          )}
+
         </div>
+
         <div className="border-t border-[#F4D4E0] p-4 text-sm text-[#6B5A64]">
           Mostrando {lotesFiltrados.length} de {lotes.length} lotes
         </div>
+
       </div>
 
-      {/* MODAL DE REGISTRO Y EDICIÓN */}
+      {/* ==========================================
+          NUEVO MODAL PARA CONSULTAR LOTES
+      ========================================== */}
+
+      {loteSeleccionado && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#3D2C33]/70 p-4">
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-detalle-lote"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#F4D4E0] bg-white p-6 shadow-2xl md:p-8"
+          >
+
+            {/* ENCABEZADO DEL MODAL */}
+            <div className="mb-6 flex items-center justify-between gap-4">
+
+              <div>
+                <h2
+                  id="titulo-detalle-lote"
+                  className="text-2xl font-bold"
+                >
+                  Detalles del lote
+                </h2>
+
+                <p className="mt-1 text-sm text-[#6B5A64]">
+                  Consulta la información del lote seleccionado.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={cerrarDetalle}
+                aria-label="Cerrar detalles"
+                className={`text-2xl text-[#6B5A64] hover:text-[#B83A6E] ${focus}`}
+              >
+                ×
+              </button>
+
+            </div>
+
+            {/* INFORMACIÓN DEL LOTE */}
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+              {[
+                ["Código de lote", loteSeleccionado.codigo_lote],
+                ["Producto", loteSeleccionado.producto],
+                ["Proveedor", loteSeleccionado.proveedor],
+                [
+                  "Estado",
+                  <EstadoLote estado={loteSeleccionado.estado} />,
+                ],
+                [
+                  "Fecha de fabricación",
+                  loteSeleccionado.fecha_fabricacion,
+                ],
+                [
+                  "Fecha de vencimiento",
+                  loteSeleccionado.fecha_vencimiento,
+                ],
+                [
+                  "Cantidad inicial",
+                  loteSeleccionado.cantidad_inicial,
+                ],
+                [
+                  "Cantidad disponible",
+                  loteSeleccionado.cantidad_disponible,
+                ],
+              ].map(([titulo, valor]) => (
+                <div
+                  key={titulo}
+                  className="rounded-xl border border-[#F4D4E0] bg-[#FDF6F8] p-4"
+                >
+                  <dt className="mb-1 text-sm text-[#6B5A64]">
+                    {titulo}
+                  </dt>
+
+                  <dd className="break-words font-semibold">
+                    {valor}
+                  </dd>
+                </div>
+              ))}
+
+              {/* OBSERVACIONES */}
+              <div className="rounded-xl border border-[#F4D4E0] bg-[#FDF6F8] p-4 sm:col-span-2">
+
+                <dt className="mb-1 text-sm text-[#6B5A64]">
+                  Observaciones
+                </dt>
+
+                <dd className="whitespace-pre-wrap break-words font-semibold">
+                  {loteSeleccionado.observaciones ||
+                    "Sin observaciones."}
+                </dd>
+
+              </div>
+
+            </dl>
+
+            {/* CERRAR MODAL */}
+            <div className="mt-7 flex justify-end">
+
+              <button
+                type="button"
+                onClick={cerrarDetalle}
+                className={`rounded-[10px] bg-[#B83A6E] px-5 py-3 font-semibold text-white hover:brightness-90 ${focus}`}
+              >
+                Cerrar
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
+      {/* ==========================================
+          MODAL DE REGISTRO Y EDICIÓN
+      ========================================== */}
+
       {modalAbierto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#3D2C33]/70 p-4">
+
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-lote"
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#F4D4E0] bg-white p-6 shadow-2xl md:p-8"
           >
+
             <div className="mb-6 flex items-center justify-between gap-4">
+
               <h2
                 id="titulo-lote"
                 className="text-2xl font-bold"
@@ -416,6 +821,7 @@ export const Lotes = () => {
               >
                 ×
               </button>
+
             </div>
 
             {mensaje && (
@@ -428,95 +834,128 @@ export const Lotes = () => {
             )}
 
             <form onSubmit={guardarLote}>
+
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* PRODUCTO */}
+                <label className={etiqueta}>
                   Producto
+
                   <select
                     name="producto_id"
                     value={formulario.producto_id}
                     onChange={manejarCambio}
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   >
-                    <option value="">Seleccionar producto</option>
+                    <option value="">
+                      Seleccionar producto
+                    </option>
+
                     {productos.map((producto) => (
-                      <option key={producto.id} value={producto.id}>
+                      <option
+                        key={producto.id}
+                        value={producto.id}
+                      >
                         {producto.nombre}
                       </option>
                     ))}
+
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* PROVEEDOR */}
+                <label className={etiqueta}>
                   Proveedor
+
                   <select
                     name="proveedor_id"
                     value={formulario.proveedor_id}
                     onChange={manejarCambio}
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   >
-                    <option value="">Seleccionar proveedor</option>
+                    <option value="">
+                      Seleccionar proveedor
+                    </option>
+
                     {proveedores.map((proveedor) => (
-                      <option key={proveedor.id} value={proveedor.id}>
+                      <option
+                        key={proveedor.id}
+                        value={proveedor.id}
+                      >
                         {proveedor.nombre}
                       </option>
                     ))}
+
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* CÓDIGO */}
+                <label className={etiqueta}>
                   Código de lote
+
                   <input
                     name="codigo_lote"
                     value={formulario.codigo_lote}
                     onChange={manejarCambio}
                     placeholder="Ej: LOT-003"
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   />
+
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* ESTADO */}
+                <label className={etiqueta}>
                   Estado
+
                   <select
                     name="estado"
                     value={formulario.estado}
                     onChange={manejarCambio}
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   >
                     <option value="Activo">Activo</option>
                     <option value="Inactivo">Inactivo</option>
                   </select>
+
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* FABRICACIÓN */}
+                <label className={etiqueta}>
                   Fecha de fabricación
+
                   <input
                     type="date"
                     name="fecha_fabricacion"
                     value={formulario.fecha_fabricacion}
                     onChange={manejarCambio}
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   />
+
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* VENCIMIENTO */}
+                <label className={etiqueta}>
                   Fecha de vencimiento
+
                   <input
                     type="date"
                     name="fecha_vencimiento"
                     value={formulario.fecha_vencimiento}
                     onChange={manejarCambio}
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   />
+
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* CANTIDAD INICIAL */}
+                <label className={etiqueta}>
                   Cantidad inicial
+
                   <input
                     type="number"
                     min="0"
@@ -525,12 +964,15 @@ export const Lotes = () => {
                     value={formulario.cantidad_inicial}
                     onChange={manejarCambio}
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   />
+
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold">
+                {/* CANTIDAD DISPONIBLE */}
+                <label className={etiqueta}>
                   Cantidad disponible
+
                   <input
                     type="number"
                     min="0"
@@ -539,24 +981,31 @@ export const Lotes = () => {
                     value={formulario.cantidad_disponible}
                     onChange={manejarCambio}
                     required
-                    className="rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={campo}
                   />
+
                 </label>
 
-                <label className="flex flex-col gap-2 text-sm font-semibold md:col-span-2">
+                {/* OBSERVACIONES */}
+                <label className={`${etiqueta} md:col-span-2`}>
                   Observaciones
+
                   <textarea
                     name="observaciones"
                     value={formulario.observaciones}
                     onChange={manejarCambio}
                     rows="3"
                     placeholder="Observaciones del lote..."
-                    className="resize-y rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white p-3 font-normal text-[#3D2C33]"
+                    className={`${campo} resize-y`}
                   />
+
                 </label>
+
               </div>
 
+              {/* BOTONES DEL FORMULARIO */}
               <div className="mt-7 flex flex-wrap justify-end gap-3">
+
                 <button
                   type="button"
                   onClick={() => setModalAbierto(false)}
@@ -573,11 +1022,16 @@ export const Lotes = () => {
                     ? "Guardar cambios"
                     : "Registrar lote"}
                 </button>
+
               </div>
+
             </form>
+
           </div>
+
         </div>
       )}
+
     </section>
   );
 };
