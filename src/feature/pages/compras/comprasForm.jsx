@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import axios from 'axios'
 
 const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 const control = `min-h-11 w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-base text-[#3D2C33] ${focus}`
@@ -42,7 +41,6 @@ export const CompraForm = ({ onCancel, onSaved }) => {
     estado: 'Pendiente',
     observaciones: ''
   })
-  const [guardando, setGuardando] = useState(false)
   const [detalles, setDetalles] = useState([
     { uid: 'detalle-1', producto_id: 1, cantidad: 20, valor_unitario: 28000 },
     { uid: 'detalle-2', producto_id: 3, cantidad: 10, valor_unitario: 45000 }
@@ -105,34 +103,25 @@ export const CompraForm = ({ onCancel, onSaved }) => {
       setError('El porcentaje de IVA debe estar entre 0 y 100.')
       return
     }
-    setGuardando(true)
-    try {
-      await axios.post('http://localhost:5000/api/shopping', {
-        proveedor_id: Number(formData.proveedor_id),
-        encargado_documento: formData.encargado_documento,
-        fecha_compra: formData.fecha_compra,
-        fecha_entrega: formData.fecha_entrega,
-        bodega_destino: formData.bodega_destino,
-        estado: formData.estado,
-        observaciones: formData.observaciones.trim() || null,
-        porcentaje_iva: Number(porcentajeIva),
-        detalles: detalles.map((detalle) => ({
-          producto_id: Number(detalle.producto_id),
+    onSaved?.({
+      ...formData,
+      observaciones: formData.observaciones.trim(),
+      porcentajeIva: Number(porcentajeIva),
+      subtotal,
+      iva,
+      total,
+      productos: detalles.map((detalle) => {
+        const producto = opcionesProductos.find((opcion) => opcion.id === detalle.producto_id)
+        const subtotalProducto = Number(detalle.cantidad) * Number(detalle.valor_unitario)
+        return {
+          sku: `PROD-${detalle.producto_id}`,
+          nombre: producto.nombre,
           cantidad: Number(detalle.cantidad),
-          valor_unitario: Number(detalle.valor_unitario)
-        }))
+          valor: formatearDinero(detalle.valor_unitario),
+          subtotal: formatearDinero(subtotalProducto)
+        }
       })
-      onSaved?.()
-    } catch (requestError) {
-      const message =
-        requestError.response?.data?.error ||
-        requestError.response?.data?.message ||
-        'No fue posible crear la compra.'
-      setError(message)
-      console.error('Error al crear la compra:', requestError.response?.data || requestError.message)
-    } finally {
-      setGuardando(false)
-    }
+    })
   }
 
   return (
@@ -270,7 +259,7 @@ export const CompraForm = ({ onCancel, onSaved }) => {
         {/* Botones */}
         <div className="flex flex-col-reverse gap-3 border-t border-[#F4D4E0] p-4 sm:flex-row sm:justify-end md:p-6">
           <button type="button" onClick={onCancel} className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}>Cancelar</button>
-          <button type="submit" disabled={guardando} className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 ${focus}`}>{guardando ? 'Guardando...' : 'Guardar compra'}</button>
+          <button type="submit" className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}>Guardar compra</button>
         </div>
     </form>
   )
