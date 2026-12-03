@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
+import { useState } from 'react'
 import Modal from '../../../routers/utils/modal'
 import { CompraForm } from './comprasForm'
 import { ComprasDetailModal } from './comprasDetailModal'
@@ -16,7 +15,6 @@ const Svg = ({ children, className = 'h-5 w-5' }) => (
 const IconPlus = () => <Svg><path d="M12 5v14M5 12h14" /></Svg>
 const IconEye = () => <Svg><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>
 const IconEdit = () => <Svg><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></Svg>
-const IconTrash = () => <Svg><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></Svg>
 const IconSearch = () => <Svg><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></Svg>
 
 // Estados: color + icono + texto
@@ -49,85 +47,83 @@ const formatearFecha = (fecha) => {
   return valor.toLocaleDateString('es-CO', { timeZone: 'UTC' })
 }
 
-const formatearDinero = (valor) =>
-  new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0
-  }).format(Number(valor) || 0)
-
-const fetchCompras = async (page) => {
-  try {
-    const [comprasResponse, usuariosResponse] = await Promise.all([
-      axios.get(`http://localhost:5000/api/shopping?page=${page}&limit=10`),
-      axios.get('http://localhost:5000/api/users?page=1&limit=50')
-    ])
-
-    const usuarios = new Map(
-      (usuariosResponse.data.data || []).map((usuario) => [
-        String(usuario.numero_documento),
-        `${usuario.nombres} ${usuario.apellidos}`.trim()
-      ])
-    )
-
-    return {
-      compras: (comprasResponse.data.data || []).map((compra) => ({
-        id: compra.id,
-        fecha: formatearFecha(compra.fecha_compra),
-        entrega: formatearFecha(compra.fecha_entrega),
-        proveedor: `Proveedor ${compra.proveedor_id}`,
-        proveedorId: compra.proveedor_id,
-        encargado: usuarios.get(String(compra.encargado_documento)) || compra.encargado_documento,
-        encargadoDocumento: compra.encargado_documento,
-        total: Number(compra.total),
-        subtotal: compra.subtotal,
-        iva: compra.iva,
-        porcentajeIva: Number(compra.subtotal) > 0
-          ? Number(((Number(compra.iva) / Number(compra.subtotal)) * 100).toFixed(2))
-          : 19,
-        estado: compra.estado,
-        bodega: compra.bodega_destino,
-        observaciones: compra.observaciones,
-        fechaCompraOriginal: compra.fecha_compra,
-        fechaEntregaOriginal: compra.fecha_entrega
-      })),
-      pagination: comprasResponse.data.pagination
-    }
-  } catch (error) {
-    console.error('Error fetching compras:', error.response?.data || error.message)
-    return { compras: [], pagination: null }
-  }
+const proveedores = {
+  1: { nombre: 'Distribuidora Cosmética Andina S.A.S.', nit: '900123456-1' },
+  2: { nombre: 'Aromas y Esencias Ltda.', nit: '900234567-2' },
+  3: { nombre: 'Insumos Desechables del Valle S.A.S.', nit: '900345678-3' },
+  4: { nombre: 'Natural Spa Suppliers S.A.S.', nit: '900456789-4' },
+  5: { nombre: 'Ceras y Aceites Profesionales S.A.S.', nit: '900567890-5' }
 }
+
+const encargados = {
+  '71654321': 'Camilo Herrera Díaz',
+  '43215678': 'Laura Gómez Restrepo'
+}
+
+const comprasIniciales = [
+  {
+    id: 1,
+    estado: 'Recibida',
+    proveedor: proveedores[1].nombre,
+    nit: proveedores[1].nit,
+    proveedorId: 1,
+    encargado: encargados['71654321'],
+    encargadoDocumento: '71654321',
+    fecha: '01/11/2026',
+    entrega: '04/11/2026',
+    fechaCompraOriginal: '2026-11-01',
+    fechaEntregaOriginal: '2026-11-04',
+    bodega: 'Bodega principal',
+    observaciones: 'Reposición mensual de cremas y mascarillas.',
+    subtotal: 1010000,
+    iva: 191900,
+    total: 1201900,
+    porcentajeIva: 19,
+    productos: [
+      { sku: 'CRE-001', nombre: 'Crema hidratante facial 250 ml', cantidad: 20, valor: '$ 28.000', subtotal: '$ 560.000' },
+      { sku: 'CRE-002', nombre: 'Mascarilla de arcilla 1 kg', cantidad: 10, valor: '$ 45.000', subtotal: '$ 450.000' }
+    ]
+  },
+  {
+    id: 2,
+    estado: 'Pendiente',
+    proveedor: proveedores[2].nombre,
+    nit: proveedores[2].nit,
+    proveedorId: 2,
+    encargado: encargados['43215678'],
+    encargadoDocumento: '43215678',
+    fecha: '15/11/2026',
+    entrega: '20/11/2026',
+    fechaCompraOriginal: '2026-11-15',
+    fechaEntregaOriginal: '2026-11-20',
+    bodega: 'Bodega auxiliar',
+    observaciones: 'Reposición de aceites.',
+    subtotal: 360000,
+    iva: 68400,
+    total: 428400,
+    porcentajeIva: 19,
+    productos: [
+      { sku: 'ACE-001', nombre: 'Aceite de almendras 500 ml', cantidad: 8, valor: '$ 45.000', subtotal: '$ 360.000' }
+    ]
+  }
+]
 
 // Acciones: ver, editar y anular. size cambia entre escritorio y celular
 const Acciones = ({ size = 'h-9 w-9', onView, onEdit }) => (
   <div className="flex gap-2">
     <button type="button" onClick={onView} title="Ver detalle" aria-label="Ver detalle" className={`${iconBtn} ${size}`}><IconEye /></button>
     <button type="button" onClick={onEdit} title="Editar" aria-label="Editar" className={`${iconBtn} ${size}`}><IconEdit /></button>
-    {/* <button type="button" title="Anular" aria-label="Anular" className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button> */}
   </div>
 )
 
 export const Compras = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
-  const [compras, setCompras] = useState([])
+  const [compras, setCompras] = useState(comprasIniciales)
   const [selectedCompra, setSelectedCompra] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pagination, setPagination] = useState(null)
   const [search, setSearch] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Estado: Todos')
-
-  const cargarCompras = async (page = currentPage) => {
-    const { compras: comprasData, pagination: paginationData } =
-      await fetchCompras(page)
-    setCompras(comprasData)
-    setPagination(paginationData)
-  }
-
-  useEffect(() => {
-    cargarCompras(currentPage)
-  }, [currentPage])
 
   const comprasFiltradas = compras.filter((compra) => {
     const coincideBusqueda =
@@ -139,6 +135,70 @@ export const Compras = () => {
       estadoFiltro === 'Estado: Todos' || compra.estado === estadoFiltro
     return coincideBusqueda && coincideEstado
   })
+  const totalPages = Math.max(1, Math.ceil(comprasFiltradas.length / 10))
+  const comprasPagina = comprasFiltradas.slice((currentPage - 1) * 10, currentPage * 10)
+  const pagination = {
+    page: currentPage,
+    totalPages,
+    total: comprasFiltradas.length
+  }
+
+  const guardarCompraNueva = (datos) => {
+    const proveedor = proveedores[datos.proveedor_id]
+    const nuevaCompra = {
+      id: Math.max(0, ...compras.map((compra) => Number(compra.id))) + 1,
+      estado: datos.estado,
+      proveedor: proveedor.nombre,
+      nit: proveedor.nit,
+      proveedorId: Number(datos.proveedor_id),
+      encargado: encargados[datos.encargado_documento] || datos.encargado_documento,
+      encargadoDocumento: datos.encargado_documento,
+      fecha: formatearFecha(datos.fecha_compra),
+      entrega: formatearFecha(datos.fecha_entrega),
+      fechaCompraOriginal: datos.fecha_compra,
+      fechaEntregaOriginal: datos.fecha_entrega,
+      bodega: datos.bodega_destino,
+      observaciones: datos.observaciones,
+      subtotal: datos.subtotal,
+      iva: datos.iva,
+      total: datos.total,
+      porcentajeIva: datos.porcentajeIva,
+      productos: datos.productos
+    }
+    setCompras((actuales) => [nuevaCompra, ...actuales])
+    setCurrentPage(1)
+    setIsCreateModalOpen(false)
+  }
+
+  const actualizarCompra = (datos) => {
+    const proveedor = proveedores[datos.proveedor_id]
+    setCompras((actuales) =>
+      actuales.map((compra) =>
+        compra.id === selectedCompra.id
+          ? {
+              ...compra,
+              estado: datos.estado,
+              proveedor: proveedor.nombre,
+              nit: proveedor.nit,
+              proveedorId: Number(datos.proveedor_id),
+              encargado: encargados[datos.encargado_documento] || datos.encargado_documento,
+              encargadoDocumento: datos.encargado_documento,
+              fecha: formatearFecha(datos.fecha_compra),
+              entrega: formatearFecha(datos.fecha_entrega),
+              fechaCompraOriginal: datos.fecha_compra,
+              fechaEntregaOriginal: datos.fecha_entrega,
+              bodega: datos.bodega_destino,
+              observaciones: datos.observaciones,
+              porcentajeIva: Number(datos.porcentajeIva),
+              subtotal: datos.subtotal,
+              iva: datos.iva,
+              total: datos.total
+            }
+          : compra
+      )
+    )
+    setActiveModal(null)
+  }
 
   return (
     <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
@@ -188,7 +248,7 @@ export const Compras = () => {
               </tr>
             </thead>
             <tbody>
-              {comprasFiltradas.map((c) => (
+              {comprasPagina.map((c) => (
                 <tr key={c.id} className="hover:bg-[#FDF6F8]">
                   <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{c.id}</code></td>
                   <td className={celda}>{c.fecha}</td>
@@ -205,7 +265,7 @@ export const Compras = () => {
 
         {/* Tarjetas (celular) */}
         <div className="space-y-3 p-3 md:hidden">
-          {comprasFiltradas.map((c) => (
+          {comprasPagina.map((c) => (
             <article key={c.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                 <span>Compra N.º {c.id}</span>
@@ -251,11 +311,7 @@ export const Compras = () => {
         <Modal title="Crear compra" onClose={() => setIsCreateModalOpen(false)}>
           <CompraForm
             onCancel={() => setIsCreateModalOpen(false)}
-            onSaved={() => {
-              setIsCreateModalOpen(false)
-              cargarCompras(1)
-              setCurrentPage(1)
-            }}
+            onSaved={guardarCompraNueva}
           />
         </Modal>
       )}
@@ -270,10 +326,7 @@ export const Compras = () => {
           <CompraEdit
             compra={selectedCompra}
             onCancel={() => setActiveModal(null)}
-            onSaved={() => {
-              setActiveModal(null)
-              cargarCompras(currentPage)
-            }}
+            onSaved={actualizarCompra}
           />
         </Modal>
       )}

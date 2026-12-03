@@ -1,7 +1,6 @@
 import React from 'react'
 
-// Datos de ejemplo (solo diseño)
-const usuario = {
+const usuarioEjemplo = {
   tipo: 'Cédula de ciudadanía (CC)',
   documento: '1020456789',
   nombres: 'Andrés',
@@ -11,7 +10,7 @@ const usuario = {
   alergia: 'Ninguna',
   direccion: 'Cl 33 #65-10',
   rol: 'Vendedor',
-  ingreso: '10/05/2022',
+  ingreso: '2022-05-10',
 }
 
 const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
@@ -31,7 +30,16 @@ const Dato = ({ etiqueta, children }) => (
   </div>
 )
 
-export const UsersDetailModal = ({ onClose }) => {
+export const UsersDetailModal = ({ usuario = usuarioEjemplo, onClose }) => {
+  const tipoDocumento = {
+    CC: 'Cédula de ciudadanía (CC)',
+    CE: 'Cédula de extranjería (CE)',
+    TI: 'Tarjeta de identidad (TI)',
+    Pasaporte: 'Pasaporte'
+  }[usuario.tipo] || usuario.tipo
+  const fechaIngreso = usuario.ingreso
+    ? new Date(`${usuario.ingreso}T00:00:00`).toLocaleDateString('es-CO')
+    : 'No registrada'
   return (
     // Fondo oscuro que cubre toda la pantalla
     <div className="fixed inset-0 z-50 grid place-items-center bg-[#3D2C33]/60 p-3 sm:p-4">
@@ -49,9 +57,16 @@ export const UsersDetailModal = ({ onClose }) => {
               <p className="text-[13px] text-[#6B5A64]">Detalle del usuario</p>
               <h2 id="usuario-titulo" className="flex flex-wrap items-center gap-3 text-xl font-bold md:text-2xl">
                 {usuario.nombres} {usuario.apellidos}
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F3EA] px-2.5 py-0.5 text-[13px] font-semibold text-[#1F5A43]">
-                  <IconOk /> Activo
-                </span>
+                {usuario.activo !== false && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F3EA] px-2.5 py-0.5 text-[13px] font-semibold text-[#1F5A43]">
+                    <IconOk /> Activo
+                  </span>
+                )}
+                {usuario.activo === false && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4D4E0] px-2.5 py-0.5 text-[13px] font-semibold text-[#6B5A64]">
+                    Inactivo
+                  </span>
+                )}
               </h2>
             </div>
           </div>
@@ -65,7 +80,7 @@ export const UsersDetailModal = ({ onClose }) => {
           <section aria-label="Datos personales">
             <h3 className="mb-3 text-lg font-semibold">Datos personales</h3>
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              <Dato etiqueta="Tipo de documento">{usuario.tipo}</Dato>
+              <Dato etiqueta="Tipo de documento">{tipoDocumento}</Dato>
               <Dato etiqueta="Número de documento">{usuario.documento}</Dato>
               <Dato etiqueta="Alergia">{usuario.alergia}</Dato>
               <Dato etiqueta="Teléfono">{usuario.telefono}</Dato>
@@ -80,7 +95,7 @@ export const UsersDetailModal = ({ onClose }) => {
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               <Dato etiqueta="Correo electrónico"><span className="break-all">{usuario.email}</span></Dato>
               <Dato etiqueta="Rol">{usuario.rol}</Dato>
-              <Dato etiqueta="Fecha de ingreso">{usuario.ingreso}</Dato>
+              <Dato etiqueta="Fecha de ingreso">{fechaIngreso}</Dato>
               <Dato etiqueta="Contraseña"><span className="font-normal text-[#6B5A64]">Por seguridad, no se muestra</span></Dato>
             </dl>
           </section>

@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import axios from 'axios'
 
 const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 const control = `min-h-11 w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-base text-[#3D2C33] ${focus}`
@@ -43,7 +42,6 @@ export const CompraEdit = ({ compra, onCancel, onSaved }) => {
     estado: compra?.estado || 'Pendiente',
     observaciones: compra?.observaciones || ''
   })
-  const [guardando, setGuardando] = useState(false)
   const [porcentajeIva, setPorcentajeIva] = useState(compra?.porcentajeIva ?? 19)
   const subtotalCompra = Number(compra?.subtotal || 1010000)
   const ivaCompra = Math.round(subtotalCompra * (Number(porcentajeIva) / 100))
@@ -62,24 +60,18 @@ export const CompraEdit = ({ compra, onCancel, onSaved }) => {
     }))
   }
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault()
     if (!Number.isFinite(Number(porcentajeIva)) || Number(porcentajeIva) < 0 || Number(porcentajeIva) > 100) {
       return
     }
-    setGuardando(true)
-    try {
-      await axios.put(`http://localhost:5000/api/shopping/${compra.id}`, {
-        ...formData,
-        proveedor_id: Number(formData.proveedor_id),
-        porcentaje_iva: Number(porcentajeIva)
-      })
-      onSaved?.()
-    } catch (error) {
-      console.error('Error al editar la compra:', error.response?.data || error.message)
-    } finally {
-      setGuardando(false)
-    }
+    onSaved?.({
+      ...formData,
+      porcentajeIva: Number(porcentajeIva),
+      subtotal: subtotalCompra,
+      iva: ivaCompra,
+      total: totalCompra
+    })
   }
 
   return (
@@ -96,7 +88,7 @@ export const CompraEdit = ({ compra, onCancel, onSaved }) => {
           <h2 className="mb-4 text-xl font-semibold">Datos de la compra</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Field id="proveedor" label="Proveedor *">
-              <select id="proveedor_id" value={formData.proveedor_id} onChange={handleChange} className={control}>
+              <select id="proveedor_id" value={formData.proveedor_id} onChange={handleChange} required className={control}>
                 <option value="">Selecciona un proveedor</option>
                 <option value="1">1 · Distribuidora Cosmética Andina S.A.S.</option>
                 <option value="2">2 · Aromas y Esencias Ltda.</option>
@@ -106,17 +98,17 @@ export const CompraEdit = ({ compra, onCancel, onSaved }) => {
               </select>
             </Field>
             <Field id="encargado" label="Encargado *" hint="Persona del equipo que realiza la compra.">
-              <select id="encargado_documento" value={formData.encargado_documento} onChange={handleChange} className={control}>
+              <select id="encargado_documento" value={formData.encargado_documento} onChange={handleChange} required className={control}>
                 <option value="">Selecciona un encargado</option>
                 <option value="71654321">71654321 · Camilo Herrera Díaz</option>
                 <option value="43215678">43215678 · Laura Gómez Restrepo</option>
               </select>
             </Field>
             <Field id="fcompra" label="Fecha de compra *">
-              <input id="fecha_compra" type="date" value={formData.fecha_compra} onChange={handleChange} className={control} />
+              <input id="fecha_compra" type="date" value={formData.fecha_compra} onChange={handleChange} required className={control} />
             </Field>
             <Field id="fentrega" label="Fecha de entrega *" hint="No puede ser anterior a la fecha de compra.">
-              <input id="fecha_entrega" type="date" value={formData.fecha_entrega} onChange={handleChange} className={control} />
+              <input id="fecha_entrega" type="date" value={formData.fecha_entrega} onChange={handleChange} required className={control} />
             </Field>
             <Field id="bodega" label="Bodega de destino">
               <select id="bodega_destino" value={formData.bodega_destino} onChange={handleChange} className={control}>
@@ -214,7 +206,7 @@ export const CompraEdit = ({ compra, onCancel, onSaved }) => {
         {/* Botones */}
         <div className="flex flex-col-reverse gap-3 border-t border-[#F4D4E0] p-4 sm:flex-row sm:justify-end md:p-6">
           <button type="button" onClick={onCancel} className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}>Cancelar</button>
-          <button type="submit" disabled={guardando} className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 ${focus}`}>{guardando ? 'Guardando...' : 'Guardar cambios'}</button>
+          <button type="submit" className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}>Guardar cambios</button>
         </div>
       </form>
     </section>

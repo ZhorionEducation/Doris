@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import axios from 'axios'
 
 const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 const control = `min-h-11 w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-base text-[#3D2C33] ${focus}`
@@ -37,28 +36,17 @@ const UserForm = ({ onCancel, onSaved }) => {
     }))
   }
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault()
-
-    try {
-      const payload = {
-        ...formData,
-        contrasena: formData.contrasena.trim() || null,
-        telefono: formData.telefono.trim() || null,
-        direccion: formData.direccion.trim() || null,
-        alergias: formData.alergias.trim() || null,
-        fecha_ingreso: formData.fecha_ingreso || null
-      }
-
-      const apiUrl = 'http://localhost:5000/api/users'
-      await axios.post(apiUrl, payload)
-      console.log('Datos enviados correctamente:', payload)
-      onSaved?.()
-    } catch (error) {
-      console.error('Error al enviar los datos:', error, formData)
-      
+    const payload = {
+      ...formData,
+      contrasena: formData.contrasena.trim() || null,
+      telefono: formData.telefono.trim() || null,
+      direccion: formData.direccion.trim() || null,
+      alergias: formData.alergias.trim() || null,
+      fecha_ingreso: formData.fecha_ingreso || null
     }
-   
+    onSaved?.(payload)
   }
 
   return (

@@ -16,7 +16,7 @@ const compraEjemplo = {
   total: '1201900.00',
   porcentajeIva: 19,
 }
-const productos = [
+const productosEjemplo = [
   { sku: 'CRE-001', nombre: 'Crema hidratante facial 250 ml', cantidad: 20, valor: '$ 28.000', subtotal: '$ 560.000' },
   { sku: 'CRE-002', nombre: 'Mascarilla de arcilla 1 kg', cantidad: 10, valor: '$ 45.000', subtotal: '$ 450.000' },
 ]
@@ -42,11 +42,12 @@ export const ComprasDetailModal = ({ compra, onClose }) => {
   const compraSeleccionada = compra
     ? {
         ...compra,
-        nit: String(compra.proveedorId),
+        nit: compra.nit || String(compra.proveedorId),
         fecha: compra.fecha,
         entrega: compra.entrega
       }
     : compraEjemplo
+  const productos = compraSeleccionada.productos || productosEjemplo
   const formatearDinero = (valor) =>
     new Intl.NumberFormat('es-CO', {
       style: 'currency',

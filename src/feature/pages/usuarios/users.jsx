@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Modal from '../../../routers/utils/modal'
 import UserForm from './usersForm'
 import { UsersDetailModal } from './usersDetailModal'
 import UserEdit from './usersEditModal'
-import axios from 'axios'
 
 const estaActivo = (estado) => {
   if (typeof estado === 'boolean') return estado
@@ -18,43 +17,70 @@ const estaActivo = (estado) => {
   return ['activo', '1', 'true', 'si', 'enabled', 'active'].includes(valor)
 }
 
-const fetchUsuarios = async (page) => {
-  try {
-    const response = await axios.get(
-      `http://localhost:5000/api/users?page=${page}&limit=10`
-    );
-
-    return {
-      usuarios: response.data.data.map((usuario) => ({
-        documento: usuario.numero_documento,
-        nombres: usuario.nombres,
-        apellidos: usuario.apellidos,
-        email: usuario.email,
-        telefono: usuario.telefono,
-        rol: usuario.rol_codigo,
-        alergia: usuario.alergias,
-        activo: estaActivo(usuario.estado)
-      })),
-      pagination: response.data.pagination
-    };
-  } catch (error) {
-    console.error(
-      "Error fetching usuarios:",
-      error.response?.data || error.message
-    );
-
-    return {
-      usuarios: [],
-      pagination: null
-    };
+const usuariosIniciales = [
+  {
+    documento: '1020456789',
+    tipo: 'CC',
+    nombres: 'Andrés',
+    apellidos: 'Ríos Londoño',
+    email: 'andres.rios@doris.com',
+    telefono: '3115678901',
+    direccion: 'Cl 33 #65-10',
+    rol: 'Vendedor',
+    alergia: 'Ninguna',
+    activo: true,
+    ingreso: '2022-05-10'
+  },
+  {
+    documento: '71654321',
+    tipo: 'CC',
+    nombres: 'Camilo',
+    apellidos: 'Herrera Díaz',
+    email: 'camilo.herrera@doris.com',
+    telefono: '3104567890',
+    direccion: 'Cra 45 #12-30',
+    rol: 'Administrador',
+    alergia: 'Ninguna',
+    activo: true,
+    ingreso: '2021-08-16'
+  },
+  {
+    documento: '43215678',
+    tipo: 'CC',
+    nombres: 'Laura',
+    apellidos: 'Gómez Restrepo',
+    email: 'laura.gomez@doris.com',
+    telefono: '3156789012',
+    direccion: 'Cl 10 #20-15',
+    rol: 'Auxiliar de compras',
+    alergia: 'Ninguna',
+    activo: false,
+    ingreso: '2023-02-01'
   }
-};
+]
 
+const nombresRoles = {
+  ADM: 'Administrador',
+  GER: 'Gerente',
+  VEN: 'Vendedor',
+  AUX: 'Auxiliar de compras',
+  EST: 'Esteticista',
+  CLI: 'Cliente'
+}
 
-
-
-
-// Datos de ejemplo: solo para que el diseño se vea con información
+const usuarioDesdeFormulario = (datos) => ({
+  documento: datos.numero_documento,
+  tipo: datos.tipo_documento,
+  nombres: datos.nombres,
+  apellidos: datos.apellidos,
+  email: datos.email,
+  telefono: datos.telefono,
+  direccion: datos.direccion,
+  rol: nombresRoles[datos.rol_codigo] || datos.rol_codigo,
+  alergia: datos.alergias || 'Ninguna',
+  activo: estaActivo(datos.estado),
+  ingreso: datos.fecha_ingreso
+})
 
 // Iconos de línea (trazo 1.8, 20 x 20)
 const Svg = ({ children, className = 'h-5 w-5' }) => (
@@ -65,7 +91,6 @@ const Svg = ({ children, className = 'h-5 w-5' }) => (
 const IconPlus = () => <Svg><path d="M12 5v14M5 12h14" /></Svg>
 const IconEye = () => <Svg><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>
 const IconEdit = () => <Svg><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></Svg>
-const IconTrash = () => <Svg><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></Svg>
 const IconSearch = () => <Svg><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></Svg>
 const IconOk = () => <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></Svg>
 const IconOff = () => <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Svg>
@@ -92,28 +117,51 @@ const Acciones = ({ size = 'h-9 w-9', onView, onEdit }) => (
   <div className="flex gap-2">
     <button type="button" onClick={onView} title="Ver detalle" aria-label="Ver detalle" className={`${iconBtn} ${size}`}><IconEye /></button>
     <button type="button" onClick={onEdit} title="Editar" aria-label="Editar" className={`${iconBtn} ${size}`}><IconEdit /></button>
-    {/* <button type="button" title="Eliminar" aria-label="Eliminar" className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button> */}
   </div>
 )
 
 const Users = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
-
-  const [usuarios, setUsuarios] = useState([])
+  const [usuarios, setUsuarios] = useState(usuariosIniciales)
+  const [selectedUsuario, setSelectedUsuario] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pagination, setPagination] = useState(null)
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const { usuarios: usuariosData, pagination: paginationData } =
-        await fetchUsuarios(currentPage);
-
-      setUsuarios(usuariosData);
-      setPagination(paginationData);
-    };
-    fetchData();
-  }, [currentPage]);
+  const [search, setSearch] = useState('')
+  const [rolFiltro, setRolFiltro] = useState('Rol: Todos')
+  const [estadoFiltro, setEstadoFiltro] = useState('Estado: Todos')
+  const usuariosFiltrados = usuarios.filter((usuario) => {
+    const coincideBusqueda = `${usuario.documento} ${usuario.nombres} ${usuario.apellidos}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+    const coincideRol = rolFiltro === 'Rol: Todos' || usuario.rol === rolFiltro
+    const coincideEstado =
+      estadoFiltro === 'Estado: Todos' ||
+      estaActivo(usuario.activo) === (estadoFiltro === 'Activo')
+    return coincideBusqueda && coincideRol && coincideEstado
+  })
+  const totalPages = Math.max(1, Math.ceil(usuariosFiltrados.length / 10))
+  const usuariosPagina = usuariosFiltrados.slice((currentPage - 1) * 10, currentPage * 10)
+  const pagination = {
+    page: currentPage,
+    totalPages,
+    total: usuariosFiltrados.length
+  }
+  const agregarUsuario = (datos) => {
+    const nuevoUsuario = usuarioDesdeFormulario(datos)
+    setUsuarios((actuales) => [...actuales, nuevoUsuario])
+    setCurrentPage(1)
+    setIsCreateModalOpen(false)
+  }
+  const actualizarUsuario = (usuarioActualizado) => {
+    setUsuarios((actuales) =>
+      actuales.map((usuario) =>
+        usuario.documento === usuarioActualizado.documento
+          ? usuarioActualizado
+          : usuario
+      )
+    )
+    setActiveModal(null)
+  }
 
   return (
     <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
@@ -130,9 +178,9 @@ const Users = () => {
         <div className="flex flex-wrap gap-3 border-b border-[#F4D4E0] p-4">
           <div className="relative min-w-[200px] flex-1">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B5A64]"><IconSearch /></span>
-            <input type="search" placeholder="Buscar por nombre o documento" aria-label="Buscar por nombre o documento" className={`w-full pl-10 ${control}`} />
+            <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1) }} placeholder="Buscar por nombre o documento" aria-label="Buscar por nombre o documento" className={`w-full pl-10 ${control}`} />
           </div>
-          <select aria-label="Filtrar por rol" className={control}>
+          <select value={rolFiltro} onChange={(event) => { setRolFiltro(event.target.value); setCurrentPage(1) }} aria-label="Filtrar por rol" className={control}>
             <option>Rol: Todos</option>
             <option>Administrador</option>
             <option>Vendedor</option>
@@ -140,7 +188,7 @@ const Users = () => {
             <option>Esteticista</option>
             <option>Cliente</option>
           </select>
-          <select aria-label="Filtrar por estado" className={control}>
+          <select value={estadoFiltro} onChange={(event) => { setEstadoFiltro(event.target.value); setCurrentPage(1) }} aria-label="Filtrar por estado" className={control}>
             <option>Estado: Todos</option>
             <option>Activo</option>
             <option>Inactivo</option>
@@ -169,7 +217,7 @@ const Users = () => {
               </tr>
             </thead>
             <tbody>
-              {usuarios.map((u) => (
+              {usuariosPagina.map((u) => (
                 <tr key={u.documento} className="hover:bg-[#FDF6F8]">
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3">
                     <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{u.documento}</code>
@@ -182,7 +230,7 @@ const Users = () => {
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3">
                     <Estado activo={u.activo} />
                   </td>
-                  <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3"><Acciones onView={() => setActiveModal('detail')} onEdit={() => setActiveModal('edit')} /></td>
+                  <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3"><Acciones onView={() => { setSelectedUsuario(u); setActiveModal('detail') }} onEdit={() => { setSelectedUsuario(u); setActiveModal('edit') }} /></td>
                 </tr>
               ))}
             </tbody>
@@ -191,7 +239,7 @@ const Users = () => {
 
         {/* Tarjetas (celular) */}
         <div className="space-y-3 p-3 md:hidden">
-          {usuarios.map((u) => (
+          {usuariosPagina.map((u) => (
             <article key={u.documento} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                 <span>{u.nombres} {u.apellidos}</span>
@@ -205,7 +253,7 @@ const Users = () => {
                 <dt className="text-[#6B5A64]">Estado</dt>
                 <dd className="text-right"><Estado activo={u.activo} /></dd>
               </dl>
-              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => setActiveModal('detail')} onEdit={() => setActiveModal('edit')} /></div>
+              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => { setSelectedUsuario(u); setActiveModal('detail') }} onEdit={() => { setSelectedUsuario(u); setActiveModal('edit') }} /></div>
             </article>
           ))}
         </div>
@@ -242,14 +290,14 @@ const Users = () => {
         <Modal title="Crear usuario" onClose={() => setIsCreateModalOpen(false)}>
           <UserForm
             onCancel={() => setIsCreateModalOpen(false)}
-            onSaved={() => setIsCreateModalOpen(false)}
+            onSaved={agregarUsuario}
           />
         </Modal>
       )}
-      {activeModal === 'detail' && <UsersDetailModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'detail' && <UsersDetailModal usuario={selectedUsuario} onClose={() => setActiveModal(null)} />}
       {activeModal === 'edit' && (
         <Modal title="Editar usuario" onClose={() => setActiveModal(null)}>
-          <UserEdit onCancel={() => setActiveModal(null)} onSaved={() => setActiveModal(null)} />
+          <UserEdit usuario={selectedUsuario} onCancel={() => setActiveModal(null)} onSaved={actualizarUsuario} />
         </Modal>
       )}
     </section>
