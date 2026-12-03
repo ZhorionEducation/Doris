@@ -9,6 +9,21 @@ const devoluciones = [
   { id: 4, ventaId: 'VT-0061', usuarioRegistraId: 'Camilo Herrera', tipo: 'Anulación', motivo: 'Cancelación a tiempo', montoReintegrado: '$ 200.000', ajustaStock: 'No', fechaRegistro: '08/11/2026', numerDocumentoVenta: 'FAC-0061', productoId: '—', cantidadDevuelta: 0, servicioId: 'Depilación Láser', estado: 'Rechazada' },
 ]
 
+const camposDevolucion = {
+  ventaId: 'Venta ID',
+  usuarioRegistraId: 'Usuario registra',
+  tipo: 'Tipo',
+  motivo: 'Motivo',
+  montoReintegrado: 'Monto reintegrado',
+  ajustaStock: 'Ajusta stock',
+  fechaRegistro: 'Fecha de registro',
+  numerDocumentoVenta: 'N.º documento venta',
+  productoId: 'Producto',
+  cantidadDevuelta: 'Cantidad devuelta',
+  servicioId: 'Servicio',
+  estado: 'Estado',
+}
+
 // Iconos de línea (trazo 1.8, 20 x 20)
 const Svg = ({ children, className = 'h-5 w-5' }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -51,22 +66,43 @@ const TipoBadge = ({ tipo }) => (
   </span>
 )
 
-const Acciones = ({ size = 'h-9 w-9' }) => (
+const Acciones = ({ size = 'h-9 w-9', onView, onEdit, onDelete }) => (
   <div className="flex gap-2">
-    <button type="button" title="Ver detalle" aria-label="Ver detalle" className={`${iconBtn} ${size}`}><IconEye /></button>
-    <button type="button" title="Editar"      aria-label="Editar"      className={`${iconBtn} ${size}`}><IconEdit /></button>
-    <button type="button" title="Eliminar"    aria-label="Eliminar"    className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
+    <button type="button" title="Ver detalle" aria-label="Ver detalle" onClick={onView} className={`${iconBtn} ${size}`}><IconEye /></button>
+    <button type="button" title="Editar"      aria-label="Editar"      onClick={onEdit} className={`${iconBtn} ${size}`}><IconEdit /></button>
+    <button type="button" title="Eliminar"    aria-label="Eliminar"    onClick={onDelete} className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
   </div>
 )
 
 export const DevolucionesAnulaciones = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [registros, setRegistros] = useState(devoluciones)
+  const [actionModal, setActionModal] = useState(null)
+  const [formData, setFormData] = useState(null)
+
+  const openAction = (mode, devolucion) => {
+    setActionModal({ mode, item: devolucion })
+    setFormData(mode === 'edit' ? { ...devolucion } : null)
+  }
+  const closeAction = () => {
+    setActionModal(null)
+    setFormData(null)
+  }
+  const saveEdit = (event) => {
+    event.preventDefault()
+    setRegistros((actuales) => actuales.map((devolucion) => (
+      devolucion.id === actionModal.item.id ? formData : devolucion
+    )))
+    closeAction()
+  }
+  const deleteSelected = () => {
+    setRegistros((actuales) => actuales.filter((devolucion) => devolucion.id !== actionModal.item.id))
+    closeAction()
+  }
 
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
-      {/* Encabezado */}
+<section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">      {/* Encabezado */}
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Ventas › Devoluciones y Anulaciones</p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Devoluciones y Anulaciones</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
           Registra y gestiona las devoluciones de productos y anulaciones de servicios. Controla el monto reintegrado y el ajuste de stock.
@@ -124,7 +160,7 @@ export const DevolucionesAnulaciones = () => {
               </tr>
             </thead>
             <tbody>
-              {devoluciones.map((d) => (
+              {registros.map((d) => (
                 <tr key={d.id} className="hover:bg-[#FDF6F8]">
                   <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{d.id}</code></td>
                   <td className={`${celda} font-semibold`}>{d.ventaId}</td>
@@ -143,7 +179,7 @@ export const DevolucionesAnulaciones = () => {
                   <td className={`${celda} text-center`}>{d.cantidadDevuelta || '—'}</td>
                   <td className={celda}>{d.servicioId}</td>
                   <td className={celda}><Estado estado={d.estado} /></td>
-                  <td className={celda}><Acciones /></td>
+                  <td className={celda}><Acciones onView={() => openAction('detail', d)} onEdit={() => openAction('edit', d)} onDelete={() => openAction('delete', d)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -152,7 +188,7 @@ export const DevolucionesAnulaciones = () => {
 
         {/* Tarjetas (celular) */}
         <div className="space-y-3 p-3 md:hidden">
-          {devoluciones.map((d) => (
+          {registros.map((d) => (
             <article key={d.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                 <span>{d.ventaId}</span>
@@ -171,7 +207,7 @@ export const DevolucionesAnulaciones = () => {
                 {d.productoId !== '—' && <><dt className="text-[#6B5A64]">Producto</dt><dd className="text-right">{d.productoId}</dd></>}
                 {d.servicioId !== '—' && <><dt className="text-[#6B5A64]">Servicio</dt><dd className="text-right">{d.servicioId}</dd></>}
               </dl>
-              <div className="flex justify-end"><Acciones size="h-11 w-11" /></div>
+              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => openAction('detail', d)} onEdit={() => openAction('edit', d)} onDelete={() => openAction('delete', d)} /></div>
             </article>
           ))}
         </div>
@@ -256,6 +292,51 @@ export const DevolucionesAnulaciones = () => {
               <button type="button" className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}>
                 Guardar
               </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'detail' && (
+        <Modal title="Detalle de devolución / anulación" onClose={closeAction}>
+          <dl className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            <div><dt className="text-sm font-semibold text-[#6B5A64]">ID</dt><dd className="mt-1">{actionModal.item.id}</dd></div>
+            {Object.entries(camposDevolucion).map(([campo, etiqueta]) => (
+              <div key={campo}><dt className="text-sm font-semibold text-[#6B5A64]">{etiqueta}</dt><dd className="mt-1">{actionModal.item[campo]}</dd></div>
+            ))}
+          </dl>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'edit' && (
+        <Modal title="Editar devolución / anulación" onClose={closeAction}>
+          <form onSubmit={saveEdit} className="space-y-4 p-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {Object.entries(camposDevolucion).map(([campo, etiqueta]) => (
+                <label key={campo} className="space-y-1">
+                  <span className="block text-sm font-semibold text-[#3D2C33]">{etiqueta}</span>
+                  {['tipo', 'ajustaStock', 'estado'].includes(campo) ? (
+                    <select value={formData[campo]} onChange={(event) => setFormData({ ...formData, [campo]: event.target.value })} className={`w-full ${control}`}>
+                      {(campo === 'tipo' ? ['Devolución', 'Anulación'] : campo === 'ajustaStock' ? ['Sí', 'No'] : ['Aprobada', 'Pendiente', 'Rechazada']).map((opcion) => <option key={opcion}>{opcion}</option>)}
+                    </select>
+                  ) : (
+                    <input type={campo === 'cantidadDevuelta' ? 'number' : 'text'} min={campo === 'cantidadDevuelta' ? '0' : undefined} value={formData[campo]} onChange={(event) => setFormData({ ...formData, [campo]: campo === 'cantidadDevuelta' ? Number(event.target.value) : event.target.value })} className={`w-full ${control}`} />
+                  )}
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={closeAction} className={`rounded-[10px] border border-[#D9BCC8] px-4 py-2.5 text-sm font-semibold text-[#3D2C33] ${focus}`}>Cancelar</button>
+              <button type="submit" className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white ${focus}`}>Guardar cambios</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'delete' && (
+        <Modal title="Eliminar registro" onClose={closeAction}>
+          <div className="space-y-5 p-5">
+            <p>¿Seguro que deseas eliminar el registro <strong>{actionModal.item.id}</strong> ({actionModal.item.tipo})?</p>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={closeAction} className={`rounded-[10px] border border-[#D9BCC8] px-4 py-2.5 text-sm font-semibold text-[#3D2C33] ${focus}`}>Cancelar</button>
+              <button type="button" onClick={deleteSelected} className={`rounded-[10px] bg-[#B3261E] px-4 py-2.5 text-sm font-semibold text-white ${focus}`}>Eliminar</button>
             </div>
           </div>
         </Modal>
