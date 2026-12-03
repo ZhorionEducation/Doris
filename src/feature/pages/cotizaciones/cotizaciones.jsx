@@ -68,6 +68,36 @@ const cotizacionesIniciales = [
   { id: 5, usuario_id: "1", vendedor_id: "1", tipo_documento: "CC", numero_documento: "1001234567", fecha_documento: "2026-11-14", observaciones: "Paquete de productos y servicio.", estado: "Aprobada", nombre_usuario: "María González", items: [{ uid: "demo-5a", producto_id: 3, servicio_id: null, tipo: "producto", nombre: "Protector solar", cantidad: 2, valor_unitario: 55000 }, { uid: "demo-5b", producto_id: null, servicio_id: 1, tipo: "servicio", nombre: "Limpieza facial", cantidad: 1, valor_unitario: 90000 }] },
 ].map((cotizacion) => ({ ...cotizacion, ...calcularTotales(cotizacion.items) }));
 
+// Iconos de acciones del listado de cotizaciones.
+const iconBtn = "grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#F4D4E0] bg-white text-[#B83A6E] transition hover:bg-[#FDF0F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B83A6E]";
+
+const IconoAccion = ({ children }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+    className="h-6 w-6" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const IconEye = () => (
+  <IconoAccion>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+    <circle cx="12" cy="12" r="3" />
+  </IconoAccion>
+);
+
+const IconEdit = () => (
+  <IconoAccion>
+    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+  </IconoAccion>
+);
+
+const IconTrash = () => (
+  <IconoAccion>
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+  </IconoAccion>
+);
+
 export const Cotizaciones = () => {
   const [cotizaciones, setCotizaciones] = useState(cotizacionesIniciales);
   const [busqueda, setBusqueda] = useState("");
@@ -75,6 +105,7 @@ export const Cotizaciones = () => {
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(null);
   const [formulario, setFormulario] = useState(nuevoFormulario());
+  const [cotizacionSeleccionada, setCotizacionSeleccionada] = useState(null);
 
   const [tipoItem, setTipoItem] = useState("producto");
   const [itemSeleccionado, setItemSeleccionado] = useState("");
@@ -109,6 +140,14 @@ export const Cotizaciones = () => {
     setItemSeleccionado("");
     setCantidad(1);
     setModalAbierto(true);
+  };
+
+  const abrirDetalle = (cotizacion) => {
+    setCotizacionSeleccionada(cotizacion);
+  };
+
+  const cerrarDetalle = () => {
+    setCotizacionSeleccionada(null);
   };
 
   const abrirEditar = (cotizacion) => {
@@ -380,18 +419,32 @@ export const Cotizaciones = () => {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => abrirEditar(cotizacion)}
-                        className="rounded-lg border border-[#E9A9C2] bg-[#FFF5F9] px-3 py-2 font-semibold text-[#B83A6E] transition hover:bg-[#FCE3EC]"
+                        onClick={() => abrirDetalle(cotizacion)}
+                        title="Ver detalles"
+                        aria-label={`Ver cotización ${cotizacion.id}`}
+                        className={iconBtn}
                       >
-                        Editar
+                        <IconEye />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => abrirEditar(cotizacion)}
+                        title="Editar"
+                        aria-label={`Editar cotización ${cotizacion.id}`}
+                        className={iconBtn}
+                      >
+                        <IconEdit />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => eliminarCotizacion(cotizacion.id)}
-                        className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 font-semibold text-red-600 transition hover:bg-red-100"
+                        title="Eliminar"
+                        aria-label={`Eliminar cotización ${cotizacion.id}`}
+                        className={`${iconBtn} !text-[#B3261E]`}
                       >
-                        Eliminar
+                        <IconTrash />
                       </button>
                     </div>
                   </td>
@@ -412,6 +465,109 @@ export const Cotizaciones = () => {
           </table>
         </div>
       </section>
+
+      {/* MODAL DE CONSULTA DE COTIZACIÓN */}
+      {cotizacionSeleccionada && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1722]/60 p-3 backdrop-blur-[2px] sm:p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-detalle-cotizacion"
+            className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-[#F4D4E0] bg-white p-5 shadow-2xl sm:p-7"
+          >
+            <div className="mb-6 flex items-center justify-between border-b border-[#F4D4E0] pb-4">
+              <h2 id="titulo-detalle-cotizacion" className="text-2xl font-bold text-[#3D2C33]">
+                Detalles de la cotización #{cotizacionSeleccionada.id}
+              </h2>
+              <button
+                type="button"
+                aria-label="Cerrar detalles"
+                onClick={cerrarDetalle}
+                className="grid h-9 w-9 place-items-center rounded-lg bg-[#FFF1F6] text-2xl text-[#B83A6E] transition hover:bg-[#F4D4E0]"
+              >
+                ×
+              </button>
+            </div>
+
+            <dl className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {[
+                ["Cliente / Usuario", cotizacionSeleccionada.nombre_usuario],
+                ["Vendedor", vendedores.find((v) => String(v.id) === String(cotizacionSeleccionada.vendedor_id))?.nombre || "No registrado"],
+                ["Tipo de documento", cotizacionSeleccionada.tipo_documento],
+                ["Número de documento", cotizacionSeleccionada.numero_documento],
+                ["Fecha de cotización", cotizacionSeleccionada.fecha_documento],
+                ["Estado", cotizacionSeleccionada.estado],
+              ].map(([titulo, valor]) => (
+                <div key={titulo} className="rounded-xl border border-[#F4D4E0] bg-[#FFFBFD] p-4">
+                  <dt className="text-sm font-semibold text-[#694353]">{titulo}</dt>
+                  <dd className="mt-1 break-words text-[#3D2C33]">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mb-6 rounded-2xl border border-[#F4D4E0] bg-[#FFFBFD] p-5">
+              <h3 className="mb-4 text-lg font-bold text-[#3D2C33]">Productos y servicios</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[600px] text-left text-sm">
+                  <thead className="bg-[#FCE8F0] text-[#694353]">
+                    <tr>
+                      <th className="p-3">Tipo</th>
+                      <th className="p-3">Descripción</th>
+                      <th className="p-3">Cantidad</th>
+                      <th className="p-3">Valor unitario</th>
+                      <th className="p-3">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cotizacionSeleccionada.items.map((item) => (
+                      <tr key={item.uid} className="border-t border-[#F4D4E0]">
+                        <td className="p-3 capitalize">{item.tipo}</td>
+                        <td className="p-3">{item.nombre}</td>
+                        <td className="p-3">{item.cantidad}</td>
+                        <td className="p-3">{formatoCOP(item.valor_unitario)}</td>
+                        <td className="p-3">{formatoCOP(item.cantidad * item.valor_unitario)}</td>
+                      </tr>
+                    ))}
+                    {cotizacionSeleccionada.items.length === 0 && (
+                      <tr><td colSpan="5" className="p-5 text-center text-gray-500">No hay productos o servicios.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="mb-6 ml-auto max-w-sm space-y-3 rounded-2xl border border-[#F4D4E0] bg-[#FFF3F8] p-5">
+              <div className="flex justify-between">
+                <span>Subtotal:</span>
+                <strong>{formatoCOP(cotizacionSeleccionada.subtotal)}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>IVA (19% de ejemplo):</span>
+                <strong>{formatoCOP(cotizacionSeleccionada.iva)}</strong>
+              </div>
+              <div className="flex justify-between border-t border-[#E9A9C2] pt-3 text-xl">
+                <strong>Total:</strong>
+                <strong className="text-[#B83A6E]">{formatoCOP(cotizacionSeleccionada.total)}</strong>
+              </div>
+            </div>
+
+            <div className="mb-6 rounded-xl border border-[#F4D4E0] bg-[#FFFBFD] p-4">
+              <h3 className="text-sm font-semibold text-[#694353]">Observaciones</h3>
+              <p className="mt-2 whitespace-pre-wrap break-words">{cotizacionSeleccionada.observaciones || "Sin observaciones."}</p>
+            </div>
+
+            <div className="flex justify-end border-t border-[#F4D4E0] pt-5">
+              <button
+                type="button"
+                onClick={cerrarDetalle}
+                className="rounded-xl bg-[#B83A6E] px-5 py-3 font-semibold text-white transition hover:bg-[#9E2E5D]"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL DE COTIZACIÓN */}
       {modalAbierto && (
