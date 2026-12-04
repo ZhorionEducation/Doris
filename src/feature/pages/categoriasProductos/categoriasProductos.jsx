@@ -44,6 +44,8 @@ const categoriasIniciales = [
   },
 ]
 
+const elementosPorPagina = 4
+
 const focus =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 
@@ -64,6 +66,7 @@ export const CategoriasProductos = () => {
   const [categorias, setCategorias] = useState(categoriasIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todas')
+  const [pagina, setPagina] = useState(1)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState(null)
   const [modalActivo, setModalActivo] = useState(null)
@@ -83,6 +86,18 @@ export const CategoriasProductos = () => {
     return coincideTexto && coincideEstado
   })
 
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(categoriasFiltradas.length / elementosPorPagina)
+  )
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const inicio = (paginaActual - 1) * elementosPorPagina
+  const fin = Math.min(inicio + elementosPorPagina, categoriasFiltradas.length)
+  const categoriasPagina = categoriasFiltradas.slice(
+    inicio,
+    inicio + elementosPorPagina
+  )
+
   const agregarCategoria = (nuevaCategoria) => {
     setCategorias((actuales) => [
       ...actuales,
@@ -91,6 +106,7 @@ export const CategoriasProductos = () => {
         ...nuevaCategoria,
       },
     ])
+    setPagina(1)
     setIsCreateModalOpen(false)
   }
 
@@ -128,11 +144,14 @@ export const CategoriasProductos = () => {
   }
 
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
+    <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
       <header>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
           Categorías de productos
         </h1>
+        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
+          Consulta y administra las categorías usadas para organizar los productos.
+        </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
@@ -140,7 +159,10 @@ export const CategoriasProductos = () => {
           <input
             type="search"
             value={busqueda}
-            onChange={(event) => setBusqueda(event.target.value)}
+            onChange={(event) => {
+              setBusqueda(event.target.value)
+              setPagina(1)
+            }}
             placeholder="Buscar categoría"
             aria-label="Buscar categoría"
             className={`min-w-[200px] flex-1 ${control}`}
@@ -148,7 +170,10 @@ export const CategoriasProductos = () => {
 
           <select
             value={estadoFiltro}
-            onChange={(event) => setEstadoFiltro(event.target.value)}
+            onChange={(event) => {
+              setEstadoFiltro(event.target.value)
+              setPagina(1)
+            }}
             aria-label="Filtrar por estado"
             className={control}
           >
@@ -177,7 +202,7 @@ export const CategoriasProductos = () => {
               </tr>
             </thead>
             <tbody>
-              {categoriasFiltradas.map((categoria) => (
+              {categoriasPagina.map((categoria) => (
                 <tr key={categoria.id} className="hover:bg-[#FDF6F8]">
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3 font-semibold">
                     {categoria.nombre}
@@ -211,7 +236,7 @@ export const CategoriasProductos = () => {
         </div>
 
         <div className="space-y-3 p-3 md:hidden">
-          {categoriasFiltradas.map((categoria) => (
+          {categoriasPagina.map((categoria) => (
             <article
               key={categoria.id}
               className="rounded-xl border border-[#F4D4E0] p-3.5"
@@ -240,10 +265,49 @@ export const CategoriasProductos = () => {
           )}
         </div>
 
-        <p className="p-4 text-sm text-[#6B5A64]" aria-live="polite">
-          {categoriasFiltradas.length}{' '}
-          {categoriasFiltradas.length === 1 ? 'categoría' : 'categorías'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
+          <span>
+            Mostrando {categoriasFiltradas.length === 0 ? 0 : inicio + 1} a {fin} de{' '}
+            {categoriasFiltradas.length} categorías
+          </span>
+          <nav aria-label="Paginación de categorías" className="flex gap-1">
+            <button
+              type="button"
+              disabled={paginaActual === 1}
+              onClick={() => setPagina(paginaActual - 1)}
+              aria-label="Página anterior"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold disabled:opacity-45 ${focus}`}
+            >
+              ‹
+            </button>
+            {Array.from({ length: totalPaginas }, (_, indice) => indice + 1).map(
+              (numero) => (
+                <button
+                  key={numero}
+                  type="button"
+                  onClick={() => setPagina(numero)}
+                  aria-current={paginaActual === numero ? 'page' : undefined}
+                  className={`h-9 min-w-9 rounded-[10px] border font-semibold ${focus} ${
+                    paginaActual === numero
+                      ? 'border-[#B83A6E] bg-[#B83A6E] text-white'
+                      : 'border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#F4D4E0]'
+                  }`}
+                >
+                  {numero}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              disabled={paginaActual === totalPaginas}
+              onClick={() => setPagina(paginaActual + 1)}
+              aria-label="Página siguiente"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] disabled:opacity-45 ${focus}`}
+            >
+              ›
+            </button>
+          </nav>
+        </div>
       </div>
 
       {isCreateModalOpen && (

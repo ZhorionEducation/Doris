@@ -29,8 +29,7 @@ const IconoEditar = () => (
 
 const IconoDesactivar = () => (
   <Svg>
-    <path d="M18.36 6.64a9 9 0 1 1-12.72 0" />
-    <path d="M12 2v10" />
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
   </Svg>
 )
 

@@ -88,6 +88,8 @@ const serviciosIniciales = [
   },
 ]
 
+const elementosPorPagina = 4
+
 const focus =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 
@@ -117,6 +119,7 @@ export const GestionServicios = () => {
   const [servicios, setServicios] = useState(serviciosIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [categoriaFiltro, setCategoriaFiltro] = useState('Todas')
+  const [pagina, setPagina] = useState(1)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [servicioSeleccionado, setServicioSeleccionado] = useState(null)
   const [modalActivo, setModalActivo] = useState(null)
@@ -140,8 +143,21 @@ export const GestionServicios = () => {
     return coincideTexto && coincideCategoria
   })
 
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(serviciosFiltrados.length / elementosPorPagina)
+  )
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const inicio = (paginaActual - 1) * elementosPorPagina
+  const fin = Math.min(inicio + elementosPorPagina, serviciosFiltrados.length)
+  const serviciosPagina = serviciosFiltrados.slice(
+    inicio,
+    inicio + elementosPorPagina
+  )
+
   const agregarServicio = (nuevoServicio) => {
     setServicios((actuales) => [...actuales, nuevoServicio])
+    setPagina(1)
     setIsCreateModalOpen(false)
   }
 
@@ -181,11 +197,14 @@ export const GestionServicios = () => {
   }
 
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
+    <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
       <header>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
           Gestión de servicios
         </h1>
+        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
+          Consulta y administra los servicios ofrecidos.
+        </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
@@ -193,7 +212,10 @@ export const GestionServicios = () => {
           <input
             type="search"
             value={busqueda}
-            onChange={(event) => setBusqueda(event.target.value)}
+            onChange={(event) => {
+              setBusqueda(event.target.value)
+              setPagina(1)
+            }}
             placeholder="Buscar por código, nombre o categoría"
             aria-label="Buscar servicios"
             className={`min-w-[200px] flex-1 ${control}`}
@@ -201,7 +223,10 @@ export const GestionServicios = () => {
 
           <select
             value={categoriaFiltro}
-            onChange={(event) => setCategoriaFiltro(event.target.value)}
+            onChange={(event) => {
+              setCategoriaFiltro(event.target.value)
+              setPagina(1)
+            }}
             aria-label="Filtrar por categoría"
             className={control}
           >
@@ -235,7 +260,7 @@ export const GestionServicios = () => {
               </tr>
             </thead>
             <tbody>
-              {serviciosFiltrados.map((servicio) => (
+              {serviciosPagina.map((servicio) => (
                 <tr key={servicio.codigo} className="hover:bg-[#FDF6F8]">
                   <td className={`${celda} whitespace-nowrap`}>
                     <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">
@@ -283,7 +308,7 @@ export const GestionServicios = () => {
         </div>
 
         <div className="space-y-3 p-3 md:hidden">
-          {serviciosFiltrados.map((servicio) => (
+          {serviciosPagina.map((servicio) => (
             <article
               key={servicio.codigo}
               className="rounded-xl border border-[#F4D4E0] p-3.5"
@@ -334,10 +359,49 @@ export const GestionServicios = () => {
           )}
         </div>
 
-        <p className="p-4 text-sm text-[#6B5A64]" aria-live="polite">
-          {serviciosFiltrados.length}{' '}
-          {serviciosFiltrados.length === 1 ? 'servicio' : 'servicios'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
+          <span>
+            Mostrando {serviciosFiltrados.length === 0 ? 0 : inicio + 1} a {fin} de{' '}
+            {serviciosFiltrados.length} servicios
+          </span>
+          <nav aria-label="Paginación de servicios" className="flex gap-1">
+            <button
+              type="button"
+              disabled={paginaActual === 1}
+              onClick={() => setPagina(paginaActual - 1)}
+              aria-label="Página anterior"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold disabled:opacity-45 ${focus}`}
+            >
+              ‹
+            </button>
+            {Array.from({ length: totalPaginas }, (_, indice) => indice + 1).map(
+              (numero) => (
+                <button
+                  key={numero}
+                  type="button"
+                  onClick={() => setPagina(numero)}
+                  aria-current={paginaActual === numero ? 'page' : undefined}
+                  className={`h-9 min-w-9 rounded-[10px] border font-semibold ${focus} ${
+                    paginaActual === numero
+                      ? 'border-[#B83A6E] bg-[#B83A6E] text-white'
+                      : 'border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#F4D4E0]'
+                  }`}
+                >
+                  {numero}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              disabled={paginaActual === totalPaginas}
+              onClick={() => setPagina(paginaActual + 1)}
+              aria-label="Página siguiente"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] disabled:opacity-45 ${focus}`}
+            >
+              ›
+            </button>
+          </nav>
+        </div>
       </div>
 
       {isCreateModalOpen && (
