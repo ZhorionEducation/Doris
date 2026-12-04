@@ -21,9 +21,9 @@ import { Roles } from '../feature/pages/roles/roles'
 import { GestionServicios } from '../feature/pages/gestionServicios/gestionServicios'
 import { InsumosServicios } from '../feature/pages/insumosServicios/insumosServicios'
 import { CategoriaProveedores } from '../feature/pages/proveedores/proveedores'
-import { Productos } from '../feature/pages/productos/productos'
-import { Asignaciones } from '../feature/pages/asignaciones/asignaciones'
-import { Fichas } from '../feature/pages/fichas/fichas'
+import { GestionProductos } from '../feature/pages/gestion-productos/gestionProductos'
+import { AsignacionEmpleados } from '../feature/pages/asignacion-empleados/asignacionEmpleados'
+import { FichaTecnica } from '../feature/pages/ficha-tecnica/fichaTecnica'
 
 export const RouterApp = () => {
   return (
@@ -31,7 +31,7 @@ export const RouterApp = () => {
       <Route path="/" element={<Login/>} />
       <Route path="*" element={<Error404/>} />
       <Route element={<Layout/>} >
-      <Route path="/devoluciones-anulaciones" element={<DevolucionesAnulaciones />} />
+        <Route path="/devoluciones-anulaciones" element={<DevolucionesAnulaciones />} />
         <Route path="/categorias-servicios" element={<CategoriaServicios />} />
         <Route path="/agenda" element={<Agenda />} />
         <Route path="/gestion-proveedores" element={<GestionProveedores />} /> 
@@ -42,23 +42,17 @@ export const RouterApp = () => {
         <Route path="/permisos" element={<Permisos/>} />
         <Route path="/lotes" element={<Lotes />} />
         <Route path="/alergias" element={<Alergias />} />
-        <Route
-  path="/ficha-tecnica-alergias"
-  element={<FichaTecnicaAlergias />}
-/>
-<Route path="/cotizaciones" element={<Cotizaciones />} />
-<Route path="/categorias-productos" element={<CategoriasProductos />} />
-<Route path="/roles" element={<Roles />} />
-<Route path="/gestion-servicios" element={<GestionServicios />} />
-<Route path="/insumos-servicios" element={<InsumosServicios />} />
-<Route path="/categoria-proveedores" element={<CategoriaProveedores/>} />
-        <Route path="/productos" element={<Productos/>} />
-        <Route path="/asignacion-empleados" element={<Asignaciones/>} />
-        <Route path="/ficha-tecnica" element={<Fichas/>} />
+        <Route path="/ficha-tecnica-alergias" element={<FichaTecnicaAlergias />} />
+        <Route path="/cotizaciones" element={<Cotizaciones />} />
+        <Route path="/categorias-productos" element={<CategoriasProductos />} />
+        <Route path="/roles" element={<Roles />} />
+        <Route path="/gestion-servicios" element={<GestionServicios />} />
+        <Route path="/insumos-servicios" element={<InsumosServicios />} />
+        <Route path="/categoria-proveedores" element={<CategoriaProveedores/>} />
+        <Route path="/productos" element={<GestionProductos/>} />
+        <Route path="/asignacion-empleados" element={<AsignacionEmpleados/>} />
+        <Route path="/ficha-tecnica" element={<FichaTecnica/>} />
       </Route>
-
     </Routes>
   )
 }
-
-

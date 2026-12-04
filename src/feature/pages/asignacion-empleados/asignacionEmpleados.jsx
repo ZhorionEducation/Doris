@@ -57,6 +57,20 @@ const ASIGNACIONES_INICIALES = [
   },
 ]
 
+const getEmpleadoInfo = (documento) =>
+  EMPLEADOS_MOCK.find((e) => e.documento === documento) || {
+    documento,
+    nombre: 'Empleado no encontrado',
+    estado: 'Inactivo',
+  }
+
+const getServicioInfo = (codigo) =>
+  SERVICIOS_MOCK.find((s) => s.codigo === codigo) || {
+    codigo,
+    nombre: 'Servicio no encontrado',
+    duracion: '',
+  }
+
 const Svg = ({ children, className = 'h-5 w-5' }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
     {children}
@@ -87,24 +101,11 @@ export const AsignacionEmpleados = () => {
   const [filtroServicio, setFiltroServicio] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('')
   const [avisoAgenda, setAvisoAgenda] = useState('')
+  const [paginaActual, setPaginaActual] = useState(1)
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null) // 'detail' | 'edit' | null
   const [selectedAsignacion, setSelectedAsignacion] = useState(null)
-
-  const getEmpleadoInfo = (documento) =>
-    EMPLEADOS_MOCK.find((e) => e.documento === documento) || {
-      documento,
-      nombre: 'Empleado no encontrado',
-      estado: 'Inactivo',
-    }
-
-  const getServicioInfo = (codigo) =>
-    SERVICIOS_MOCK.find((s) => s.codigo === codigo) || {
-      codigo,
-      nombre: 'Servicio no encontrado',
-      duracion: '',
-    }
 
   // CA-SER-15: Filtrar empleados por servicio asignado, estado y texto
   const asignacionesFiltradas = useMemo(() => {
@@ -120,6 +121,12 @@ export const AsignacionEmpleados = () => {
       return coincideTexto && coincideServicio && coincideEstado
     })
   }, [asignaciones, busqueda, filtroServicio, filtroEstado])
+
+  const registrosPorPagina = 5
+  const totalPaginas = Math.max(1, Math.ceil(asignacionesFiltradas.length / registrosPorPagina))
+  const paginaSegura = Math.min(paginaActual, totalPaginas)
+  const indiceInicio = (paginaSegura - 1) * registrosPorPagina
+  const asignacionesPaginadas = asignacionesFiltradas.slice(indiceInicio, indiceInicio + registrosPorPagina)
 
   const handleCreate = (nuevaAsignacion) => {
     const nextId = asignaciones.length > 0 ? Math.max(...asignaciones.map((a) => a.id)) + 1 : 1
@@ -195,7 +202,10 @@ export const AsignacionEmpleados = () => {
             <input
               type="search"
               value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
+              onChange={(e) => {
+                setBusqueda(e.target.value)
+                setPaginaActual(1)
+              }}
               placeholder="Buscar por empleado, documento o servicio"
               aria-label="Buscar por empleado, documento o servicio"
               className={`w-full pl-10 ${control}`}
@@ -204,7 +214,10 @@ export const AsignacionEmpleados = () => {
 
           <select
             value={filtroServicio}
-            onChange={(e) => setFiltroServicio(e.target.value)}
+            onChange={(e) => {
+              setFiltroServicio(e.target.value)
+              setPaginaActual(1)
+            }}
             aria-label="Filtrar por servicio"
             className={control}
           >
@@ -218,7 +231,10 @@ export const AsignacionEmpleados = () => {
 
           <select
             value={filtroEstado}
-            onChange={(e) => setFiltroEstado(e.target.value)}
+            onChange={(e) => {
+              setFiltroEstado(e.target.value)
+              setPaginaActual(1)
+            }}
             aria-label="Filtrar por estado"
             className={control}
           >
@@ -250,14 +266,14 @@ export const AsignacionEmpleados = () => {
               </tr>
             </thead>
             <tbody>
-              {asignacionesFiltradas.length === 0 ? (
+              {asignacionesPaginadas.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-[#6B5A64]">
                     No se encontraron asignaciones con los filtros seleccionados.
                   </td>
                 </tr>
               ) : (
-                asignacionesFiltradas.map((item) => {
+                asignacionesPaginadas.map((item) => {
                   const empleado = getEmpleadoInfo(item.empleado_documento)
                   const servicio = getServicioInfo(item.servicio_codigo)
                   return (
@@ -305,7 +321,7 @@ export const AsignacionEmpleados = () => {
 
         {/* Vista Tarjetas Móvil */}
         <div className="space-y-3 p-3 md:hidden">
-          {asignacionesFiltradas.map((item) => {
+          {asignacionesPaginadas.map((item) => {
             const empleado = getEmpleadoInfo(item.empleado_documento)
             const servicio = getServicioInfo(item.servicio_codigo)
             return (
@@ -342,6 +358,56 @@ export const AsignacionEmpleados = () => {
               </article>
             )
           })}
+        </div>
+
+        {/* Barra de paginación */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F4D4E0] px-4 py-3 text-sm text-[#6B5A64]">
+          <p>
+            Mostrando{' '}
+            <strong className="text-[#3D2C33]">
+              {asignacionesFiltradas.length === 0 ? 0 : indiceInicio + 1}
+            </strong>
+            –
+            <strong className="text-[#3D2C33]">
+              {Math.min(indiceInicio + registrosPorPagina, asignacionesFiltradas.length)}
+            </strong>{' '}
+            de <strong className="text-[#3D2C33]">{asignacionesFiltradas.length}</strong> registros
+          </p>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={paginaSegura === 1}
+              onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+              className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+            >
+              Anterior
+            </button>
+
+            {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map((num) => (
+              <button
+                key={num}
+                type="button"
+                onClick={() => setPaginaActual(num)}
+                className={`h-9 w-9 rounded-[10px] text-sm font-semibold ${focus} ${
+                  num === paginaSegura
+                    ? 'bg-[#B83A6E] text-white'
+                    : 'border border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#FDF6F8]'
+                }`}
+              >
+                {num}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              disabled={paginaSegura === totalPaginas}
+              onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
+              className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+            >
+              Siguiente
+            </button>
+          </div>
         </div>
       </div>
 

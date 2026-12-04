@@ -65,7 +65,7 @@ export default function AsignacionEdit({ asignacion, empleados, servicios, asign
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 text-[15px] text-[#3D2C33]">
+    <form onSubmit={handleSubmit} className="space-y-4 p-5 text-[15px] text-[#3D2C33] md:p-6">
       {error && (
         <p className="rounded-[10px] border border-[#F5C2C7] bg-[#FDF2F4] px-3 py-2 text-sm text-[#B3261E]">
           {error}
