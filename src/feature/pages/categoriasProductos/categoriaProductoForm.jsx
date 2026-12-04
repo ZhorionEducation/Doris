@@ -11,27 +11,45 @@ export const CategoriaProductoForm = ({ onCancel, onSaved }) => {
   const [descripcion, setDescripcion] = useState('')
   const [estado, setEstado] = useState('Activa')
   const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (!nombre.trim()) {
+    const nombreLimpio = nombre.trim()
+    if (!nombreLimpio) {
       setError('El nombre es obligatorio.')
       return
     }
 
-    onSaved({
-      nombre: nombre.trim(),
-      descripcion: descripcion.trim(),
-      activa: estado === 'Activa',
-    })
+    setError('')
+    setGuardando(true)
+
+    try {
+      await onSaved({
+        nombre: nombreLimpio,
+        descripcion: descripcion.trim(),
+        activa: estado === 'Activa',
+      })
+    } catch (apiError) {
+      setError(apiError.message || 'No se pudo guardar la categoría.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="text-[15px] text-[#3D2C33]">
+    <form
+      onSubmit={handleSubmit}
+      className="text-[15px] text-[#3D2C33]"
+      aria-busy={guardando}
+    >
       <div className="space-y-4 p-4 md:p-6">
         <div>
-          <label htmlFor="nombre-categoria" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="nombre-categoria"
+            className="mb-1 block text-sm font-semibold"
+          >
             Nombre *
           </label>
           <input
@@ -42,27 +60,38 @@ export const CategoriaProductoForm = ({ onCancel, onSaved }) => {
               setError('')
             }}
             required
-            maxLength={100}
+            maxLength={80}
             className={control}
           />
-          {error && <p role="alert" className="mt-1 text-sm text-[#B3261E]">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-1 text-sm text-[#B3261E]">
+              {error}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="descripcion-categoria" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="descripcion-categoria"
+            className="mb-1 block text-sm font-semibold"
+          >
             Descripción
           </label>
           <textarea
             id="descripcion-categoria"
             value={descripcion}
             onChange={(event) => setDescripcion(event.target.value)}
+            maxLength={255}
             rows={3}
             className={control}
           />
         </div>
 
         <div>
-          <label htmlFor="estado-categoria" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="estado-categoria"
+            className="mb-1 block text-sm font-semibold"
+          >
             Estado
           </label>
           <select
@@ -81,15 +110,17 @@ export const CategoriaProductoForm = ({ onCancel, onSaved }) => {
         <button
           type="button"
           onClick={onCancel}
-          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}
+          disabled={guardando}
+          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] disabled:cursor-not-allowed disabled:opacity-60 ${focus}`}
         >
           Cancelar
         </button>
         <button
           type="submit"
-          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+          disabled={guardando}
+          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:cursor-wait disabled:opacity-60 ${focus}`}
         >
-          Guardar categoría
+          {guardando ? 'Guardando...' : 'Guardar categoría'}
         </button>
       </div>
     </form>

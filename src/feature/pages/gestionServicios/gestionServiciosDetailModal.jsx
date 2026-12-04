@@ -5,7 +5,7 @@ const formatoPrecio = (valor) =>
     style: 'currency',
     currency: 'COP',
     maximumFractionDigits: 0,
-  }).format(valor)
+  }).format(Number(valor) || 0)
 
 const Dato = ({ etiqueta, children }) => (
   <div>
@@ -22,11 +22,21 @@ export const GestionServiciosDetailModal = ({ servicio, onClose }) => (
         <Dato etiqueta="Nombre">{servicio.nombre}</Dato>
         <Dato etiqueta="Categoría">{servicio.categoria}</Dato>
         <Dato etiqueta="Duración">{servicio.duracion} minutos</Dato>
-        <Dato etiqueta="Precio base">{formatoPrecio(servicio.precioBase)}</Dato>
+        <Dato etiqueta="Precio base">
+          {formatoPrecio(servicio.precioBase)}
+        </Dato>
         <Dato etiqueta="Descuento">{servicio.descuento} %</Dato>
+        <Dato etiqueta="Estado">
+          {servicio.activo ? 'Activo' : 'Inactivo'}
+        </Dato>
         <div className="sm:col-span-2">
           <Dato etiqueta="Descripción">
             {servicio.descripcion || 'Sin descripción'}
+          </Dato>
+        </div>
+        <div className="sm:col-span-2">
+          <Dato etiqueta="Observaciones">
+            {servicio.observaciones || 'Sin observaciones'}
           </Dato>
         </div>
       </dl>

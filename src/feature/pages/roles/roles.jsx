@@ -3,47 +3,44 @@ import Modal from '../../../routers/utils/modal'
 import RolesForm from './rolesForm'
 import { RolesDetailModal } from './rolesDetailModal'
 import { RolesEditModal } from './rolesEditModal'
+import { AccionesIconos } from '../../components/accionesIconos'
 
-const permisosDisponibles = [
-  'Permisos',
-  'Gestión de Usuarios',
-  'Ficha Técnica',
-  'Gestión de Pedidos',
-  'Gestión de Compras',
-]
-
-const rolesEjemplo = [
+const rolesIniciales = [
   {
-    id: 1,
-    codigo: 'ROL-001',
+    codigo: 'ADM',
     nombre: 'Administrador',
-    descripcion: 'Acceso a la administración del sistema.',
+    descripcion: 'Acceso total',
     activo: true,
-    permisosAsignados: [...permisosDisponibles],
   },
   {
-    id: 2,
-    codigo: 'ROL-002',
-    nombre: 'Gerente',
-    descripcion: 'Administra las operaciones del negocio.',
-    activo: true,
-    permisosAsignados: ['Gestión de Pedidos', 'Gestión de Compras'],
-  },
-  {
-    id: 3,
-    codigo: 'ROL-003',
-    nombre: 'Vendedor',
-    descripcion: 'Gestiona la atención y las ventas a clientes.',
-    activo: true,
-    permisosAsignados: ['Gestión de Pedidos'],
-  },
-  {
-    id: 4,
-    codigo: 'ROL-004',
+    codigo: 'AUX',
     nombre: 'Auxiliar de compras',
-    descripcion: 'Apoya la gestión de compras.',
-    activo: false,
-    permisosAsignados: ['Gestión de Compras'],
+    descripcion: 'Compras y proveedores',
+    activo: true,
+  },
+  {
+    codigo: 'CLI',
+    nombre: 'Cliente',
+    descripcion: 'Persona que recibe servicios o compra productos',
+    activo: true,
+  },
+  {
+    codigo: 'EST',
+    nombre: 'Esteticista',
+    descripcion: 'Agenda y servicios',
+    activo: true,
+  },
+  {
+    codigo: 'GER',
+    nombre: 'Gerente',
+    descripcion: 'Consulta y reportes',
+    activo: true,
+  },
+  {
+    codigo: 'VEN',
+    nombre: 'Vendedor',
+    descripcion: 'Pedidos y ventas',
+    activo: true,
   },
 ]
 
@@ -63,44 +60,8 @@ const Estado = ({ activo }) => (
   </span>
 )
 
-const PermisosAsignados = ({ permisos }) => (
-  <div className="flex flex-wrap gap-1.5">
-    {permisos.length > 0 ? (
-      permisos.map((permiso) => (
-        <span
-          key={permiso}
-          className="rounded-md bg-[#F9E8EE] px-2 py-0.5 text-[13px] text-[#3D2C33]"
-        >
-          {permiso}
-        </span>
-      ))
-    ) : (
-      <span className="text-sm text-[#6B5A64]">Sin permisos asignados</span>
-    )}
-  </div>
-)
-
-const Acciones = ({ onView, onEdit }) => (
-  <div className="flex gap-2">
-    <button
-      type="button"
-      onClick={onView}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Ver
-    </button>
-    <button
-      type="button"
-      onClick={onEdit}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Editar
-    </button>
-  </div>
-)
-
 export const Roles = () => {
-  const [roles, setRoles] = useState(rolesEjemplo)
+  const [roles, setRoles] = useState(rolesIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todos')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -110,16 +71,11 @@ export const Roles = () => {
   const busquedaNormalizada = busqueda.trim().toLowerCase()
 
   const rolesFiltrados = roles.filter((rol) => {
-    const textoRol = [
-      rol.codigo,
-      rol.nombre,
-      rol.descripcion,
-      ...rol.permisosAsignados,
-    ]
+    const coincideTexto = [rol.codigo, rol.nombre, rol.descripcion]
       .join(' ')
       .toLowerCase()
+      .includes(busquedaNormalizada)
 
-    const coincideTexto = textoRol.includes(busquedaNormalizada)
     const coincideEstado =
       estadoFiltro === 'Todos' ||
       (estadoFiltro === 'Activos' && rol.activo) ||
@@ -129,13 +85,7 @@ export const Roles = () => {
   })
 
   const agregarRol = (nuevoRol) => {
-    setRoles((actuales) => [
-      ...actuales,
-      {
-        id: Math.max(0, ...actuales.map((rol) => rol.id)) + 1,
-        ...nuevoRol,
-      },
-    ])
+    setRoles((actuales) => [...actuales, nuevoRol])
     setIsCreateModalOpen(false)
   }
 
@@ -152,20 +102,28 @@ export const Roles = () => {
   const actualizarRol = (rolActualizado) => {
     setRoles((actuales) =>
       actuales.map((rol) =>
-        rol.id === rolActualizado.id ? rolActualizado : rol
+        rol.codigo === rolActualizado.codigo ? rolActualizado : rol
       )
     )
     cerrarModalAccion()
   }
 
+  const desactivarRol = (rol) => {
+    if (!window.confirm(`¿Deseas desactivar el rol "${rol.nombre}"?`)) {
+      return
+    }
+
+    setRoles((actuales) =>
+      actuales.map((actual) =>
+        actual.codigo === rol.codigo ? { ...actual, activo: false } : actual
+      )
+    )
+  }
+
   return (
     <section className="space-y-6 text-[15px] text-[#3D2C33]">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Configuración › Roles</p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Roles</h1>
-        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
-          Administra los roles y los permisos asignados a cada uno.
-        </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
@@ -174,7 +132,7 @@ export const Roles = () => {
             type="search"
             value={busqueda}
             onChange={(event) => setBusqueda(event.target.value)}
-            placeholder="Buscar por código, nombre o permiso"
+            placeholder="Buscar por código o nombre"
             aria-label="Buscar roles"
             className={`min-w-[200px] flex-1 ${control}`}
           />
@@ -206,14 +164,13 @@ export const Roles = () => {
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Código</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Nombre</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Descripción</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Permisos asignados</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Estado</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {rolesFiltrados.map((rol) => (
-                <tr key={rol.id} className="hover:bg-[#FDF6F8]">
+                <tr key={rol.codigo} className="hover:bg-[#FDF6F8]">
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3">
                     <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">
                       {rol.codigo}
@@ -225,23 +182,23 @@ export const Roles = () => {
                   <td className="min-w-[180px] border-b border-[#F4D4E0] px-4 py-3">
                     {rol.descripcion || '—'}
                   </td>
-                  <td className="min-w-[220px] border-b border-[#F4D4E0] px-4 py-3">
-                    <PermisosAsignados permisos={rol.permisosAsignados} />
-                  </td>
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3">
                     <Estado activo={rol.activo} />
                   </td>
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3">
-                    <Acciones
+                    <AccionesIconos
+                      active={rol.activo}
+                      label={`el rol ${rol.nombre}`}
                       onView={() => abrirModalAccion('detail', rol)}
                       onEdit={() => abrirModalAccion('edit', rol)}
+                      onDeactivate={() => desactivarRol(rol)}
                     />
                   </td>
                 </tr>
               ))}
               {rolesFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="px-4 py-8 text-center text-[#6B5A64]">
+                  <td colSpan="5" className="px-4 py-8 text-center text-[#6B5A64]">
                     No se encontraron roles.
                   </td>
                 </tr>
@@ -253,7 +210,7 @@ export const Roles = () => {
         <div className="space-y-3 p-3 md:hidden">
           {rolesFiltrados.map((rol) => (
             <article
-              key={rol.id}
+              key={rol.codigo}
               className="rounded-xl border border-[#F4D4E0] p-3.5"
             >
               <header className="mb-2 flex items-center justify-between gap-2">
@@ -265,19 +222,16 @@ export const Roles = () => {
                 </div>
                 <Estado activo={rol.activo} />
               </header>
-
               <p className="mb-3 text-sm text-[#6B5A64]">
                 {rol.descripcion || 'Sin descripción'}
               </p>
-
-              <div className="mb-3">
-                <p className="mb-1 text-[13px] text-[#6B5A64]">Permisos asignados</p>
-                <PermisosAsignados permisos={rol.permisosAsignados} />
-              </div>
-
-              <Acciones
+              <AccionesIconos
+                mobile
+                active={rol.activo}
+                label={`el rol ${rol.nombre}`}
                 onView={() => abrirModalAccion('detail', rol)}
                 onEdit={() => abrirModalAccion('edit', rol)}
+                onDeactivate={() => desactivarRol(rol)}
               />
             </article>
           ))}
@@ -289,14 +243,14 @@ export const Roles = () => {
         </div>
 
         <p className="p-4 text-sm text-[#6B5A64]" aria-live="polite">
-          {rolesFiltrados.length} {rolesFiltrados.length === 1 ? 'rol' : 'roles'}
+          {rolesFiltrados.length}{' '}
+          {rolesFiltrados.length === 1 ? 'rol' : 'roles'}
         </p>
       </div>
 
       {isCreateModalOpen && (
         <Modal title="Crear rol" onClose={() => setIsCreateModalOpen(false)}>
           <RolesForm
-            permisosDisponibles={permisosDisponibles}
             onCancel={() => setIsCreateModalOpen(false)}
             onSaved={agregarRol}
           />
@@ -310,7 +264,6 @@ export const Roles = () => {
       {modalActivo === 'edit' && rolSeleccionado && (
         <RolesEditModal
           rol={rolSeleccionado}
-          permisosDisponibles={permisosDisponibles}
           onClose={cerrarModalAccion}
           onSaved={actualizarRol}
         />

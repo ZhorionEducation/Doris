@@ -1,13 +1,47 @@
 import { useState } from 'react'
 import Modal from '../../../routers/utils/modal'
+import { CategoriaProductoForm } from './categoriaProductoForm'
 import { CategoriasProductosDetailModal } from './categoriasProductosDetailModal'
 import { CategoriasProductosEditModal } from './categoriasProductosEditModal'
+import { AccionesIconos } from '../../components/accionesIconos'
 
-const categoriasEjemplo = [
-  { id: 1, nombre: 'Cuidado facial', descripcion: 'Productos para el cuidado del rostro', activa: true },
-  { id: 2, nombre: 'Cuidado capilar', descripcion: 'Productos para el cuidado del cabello', activa: true },
-  { id: 3, nombre: 'Cuidado corporal', descripcion: 'Productos para el cuidado del cuerpo', activa: false },
-  { id: 4, nombre: 'Accesorios', descripcion: 'Accesorios de belleza', activa: true },
+const categoriasIniciales = [
+  {
+    id: 1,
+    nombre: 'Cremas y mascarillas',
+    descripcion: 'Productos para el cuidado de la piel',
+    activa: true,
+  },
+  {
+    id: 2,
+    nombre: 'Aceites',
+    descripcion: 'Aceites para masajes',
+    activa: true,
+  },
+  {
+    id: 3,
+    nombre: 'Desechables',
+    descripcion: 'Toallas, guantes y similares',
+    activa: true,
+  },
+  {
+    id: 4,
+    nombre: 'Aromaterapia',
+    descripcion: 'Aceites esenciales',
+    activa: true,
+  },
+  {
+    id: 5,
+    nombre: 'Depilación',
+    descripcion: 'Ceras y accesorios',
+    activa: true,
+  },
+  {
+    id: 6,
+    nombre: 'Cuidado personal',
+    descripcion: 'Productos para el cuidado personal',
+    activa: true,
+  },
 ]
 
 const focus =
@@ -26,122 +60,8 @@ const Estado = ({ activa }) => (
   </span>
 )
 
-const Acciones = ({ onView, onEdit, mobile = false }) => (
-  <div className={`flex gap-2 ${mobile ? 'justify-end' : ''}`}>
-    <button
-      type="button"
-      onClick={onView}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Ver
-    </button>
-    <button
-      type="button"
-      onClick={onEdit}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Editar
-    </button>
-  </div>
-)
-
-const CategoriaProductoForm = ({ onCancel, onSaved }) => {
-  const [nombre, setNombre] = useState('')
-  const [descripcion, setDescripcion] = useState('')
-  const [estado, setEstado] = useState('Activa')
-  const [error, setError] = useState('')
-
-  const handleSubmit = (event) => {
-    event.preventDefault()
-
-    const nombreLimpio = nombre.trim()
-    if (!nombreLimpio) {
-      setError('El nombre es obligatorio.')
-      return
-    }
-
-    onSaved({
-      nombre: nombreLimpio,
-      descripcion: descripcion.trim(),
-      activa: estado === 'Activa',
-    })
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="text-[15px] text-[#3D2C33]">
-      <div className="space-y-4 p-4 md:p-6">
-        <div>
-          <label htmlFor="nombre-categoria" className="mb-1 block text-sm font-semibold">
-            Nombre *
-          </label>
-          <input
-            id="nombre-categoria"
-            value={nombre}
-            onChange={(event) => {
-              setNombre(event.target.value)
-              setError('')
-            }}
-            maxLength={100}
-            required
-            className={`min-h-11 w-full ${control}`}
-          />
-          {error && (
-            <p role="alert" className="mt-1 text-sm text-[#B3261E]">
-              {error}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="descripcion-categoria" className="mb-1 block text-sm font-semibold">
-            Descripción
-          </label>
-          <textarea
-            id="descripcion-categoria"
-            value={descripcion}
-            onChange={(event) => setDescripcion(event.target.value)}
-            rows={3}
-            className={`w-full ${control}`}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="estado-categoria" className="mb-1 block text-sm font-semibold">
-            Estado
-          </label>
-          <select
-            id="estado-categoria"
-            value={estado}
-            onChange={(event) => setEstado(event.target.value)}
-            className={`min-h-11 w-full ${control}`}
-          >
-            <option>Activa</option>
-            <option>Inactiva</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="flex flex-col-reverse gap-3 border-t border-[#F4D4E0] p-4 sm:flex-row sm:justify-end md:p-6">
-        <button
-          type="button"
-          onClick={onCancel}
-          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
-        >
-          Guardar categoría
-        </button>
-      </div>
-    </form>
-  )
-}
-
 export const CategoriasProductos = () => {
-  const [categorias, setCategorias] = useState(categoriasEjemplo)
+  const [categorias, setCategorias] = useState(categoriasIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todas')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -151,11 +71,9 @@ export const CategoriasProductos = () => {
   const busquedaNormalizada = busqueda.trim().toLowerCase()
 
   const categoriasFiltradas = categorias.filter((categoria) => {
-    const nombre = categoria.nombre.toLowerCase()
-    const descripcion = (categoria.descripcion ?? '').toLowerCase()
     const coincideTexto =
-      nombre.includes(busquedaNormalizada) ||
-      descripcion.includes(busquedaNormalizada)
+      categoria.nombre.toLowerCase().includes(busquedaNormalizada) ||
+      (categoria.descripcion ?? '').toLowerCase().includes(busquedaNormalizada)
 
     const coincideEstado =
       estadoFiltro === 'Todas' ||
@@ -197,18 +115,24 @@ export const CategoriasProductos = () => {
     cerrarModalAccion()
   }
 
+  const desactivarCategoria = (categoria) => {
+    if (!window.confirm(`¿Deseas desactivar la categoría "${categoria.nombre}"?`)) {
+      return
+    }
+
+    setCategorias((actuales) =>
+      actuales.map((actual) =>
+        actual.id === categoria.id ? { ...actual, activa: false } : actual
+      )
+    )
+  }
+
   return (
     <section className="space-y-6 text-[15px] text-[#3D2C33]">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">
-          Inicio › Compras › Categorías de productos
-        </p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
           Categorías de productos
         </h1>
-        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
-          Consulta y administra las categorías usadas para organizar los productos.
-        </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
@@ -265,9 +189,12 @@ export const CategoriasProductos = () => {
                     <Estado activa={categoria.activa} />
                   </td>
                   <td className="whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3">
-                    <Acciones
+                    <AccionesIconos
+                      active={categoria.activa}
+                      label={`la categoría ${categoria.nombre}`}
                       onView={() => abrirModalAccion('detail', categoria)}
                       onEdit={() => abrirModalAccion('edit', categoria)}
+                      onDeactivate={() => desactivarCategoria(categoria)}
                     />
                   </td>
                 </tr>
@@ -296,10 +223,13 @@ export const CategoriasProductos = () => {
               <p className="mb-3 text-sm text-[#6B5A64]">
                 {categoria.descripcion || 'Sin descripción'}
               </p>
-              <Acciones
+              <AccionesIconos
                 mobile
+                active={categoria.activa}
+                label={`la categoría ${categoria.nombre}`}
                 onView={() => abrirModalAccion('detail', categoria)}
                 onEdit={() => abrirModalAccion('edit', categoria)}
+                onDeactivate={() => desactivarCategoria(categoria)}
               />
             </article>
           ))}
@@ -317,7 +247,10 @@ export const CategoriasProductos = () => {
       </div>
 
       {isCreateModalOpen && (
-        <Modal title="Crear categoría" onClose={() => setIsCreateModalOpen(false)}>
+        <Modal
+          title="Crear categoría"
+          onClose={() => setIsCreateModalOpen(false)}
+        >
           <CategoriaProductoForm
             onCancel={() => setIsCreateModalOpen(false)}
             onSaved={agregarCategoria}
