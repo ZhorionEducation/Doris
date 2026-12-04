@@ -183,15 +183,9 @@ export const GestionServicios = () => {
   return (
     <section className="space-y-6 text-[15px] text-[#3D2C33]">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">
-          Inicio › Servicios › Gestión de servicios
-        </p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
           Gestión de servicios
         </h1>
-        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
-          Consulta y administra los servicios ofrecidos.
-        </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
