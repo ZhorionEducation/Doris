@@ -10,6 +10,18 @@ const citas = [
   { id: 5, fecha: '04/11/2026', horaInicio: '16:00', horaFin: '17:00', cliente: 'Luis Herrera', servicio: 'Tratamiento Capilar', profesional: 'Camilo Herrera', cabina: 'Cabina 4', estadoCita: 'Pendiente', observaciones: '' },
 ]
 
+const camposCita = {
+  fecha: 'Fecha',
+  horaInicio: 'Hora inicio',
+  horaFin: 'Hora fin',
+  cliente: 'Cliente',
+  servicio: 'Servicio',
+  profesional: 'Profesional',
+  cabina: 'Cabina',
+  estadoCita: 'Estado de la cita',
+  observaciones: 'Observaciones',
+}
+
 // Iconos de línea (trazo 1.8, 20 x 20)
 const Svg = ({ children, className = 'h-5 w-5' }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -40,22 +52,45 @@ const Estado = ({ estado }) => (
   </span>
 )
 
-const Acciones = ({ size = 'h-9 w-9' }) => (
+const Acciones = ({ size = 'h-9 w-9', onView, onEdit, onDelete }) => (
   <div className="flex gap-2">
-    <button type="button" title="Ver detalle" aria-label="Ver detalle" className={`${iconBtn} ${size}`}><IconEye /></button>
-    <button type="button" title="Editar"      aria-label="Editar"      className={`${iconBtn} ${size}`}><IconEdit /></button>
-    <button type="button" title="Cancelar"    aria-label="Cancelar"    className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
+    <button type="button" title="Ver detalle" aria-label="Ver detalle" onClick={onView} className={`${iconBtn} ${size}`}><IconEye /></button>
+    <button type="button" title="Editar"      aria-label="Editar"      onClick={onEdit} className={`${iconBtn} ${size}`}><IconEdit /></button>
+    <button type="button" title="Cancelar"    aria-label="Cancelar"    onClick={onDelete} className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
   </div>
 )
 
 export const Agenda = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [registros, setRegistros] = useState(citas)
+  const [actionModal, setActionModal] = useState(null)
+  const [formData, setFormData] = useState(null)
+
+  const openAction = (mode, cita) => {
+    setActionModal({ mode, item: cita })
+    setFormData(mode === 'edit' ? { ...cita } : null)
+  }
+  const closeAction = () => {
+    setActionModal(null)
+    setFormData(null)
+  }
+  const saveEdit = (event) => {
+    event.preventDefault()
+    setRegistros((actuales) => actuales.map((cita) => (
+      cita.id === actionModal.item.id ? formData : cita
+    )))
+    closeAction()
+  }
+  const cancelSelected = () => {
+    setRegistros((actuales) => actuales.map((cita) => (
+      cita.id === actionModal.item.id ? { ...cita, estadoCita: 'Cancelada' } : cita
+    )))
+    closeAction()
+  }
 
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
-      {/* Encabezado */}
+<section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">      {/* Encabezado */}
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Agenda › Gestión de agenda</p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Agenda</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
           Gestiona las citas del spa. Registra fecha, horario, cliente, servicio, profesional y estado de cada cita.
@@ -105,7 +140,7 @@ export const Agenda = () => {
               </tr>
             </thead>
             <tbody>
-              {citas.map((c) => (
+              {registros.map((c) => (
                 <tr key={c.id} className="hover:bg-[#FDF6F8]">
                   <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{c.id}</code></td>
                   <td className={celda}>{c.fecha}</td>
@@ -117,7 +152,7 @@ export const Agenda = () => {
                   <td className={celda}>{c.cabina}</td>
                   <td className={celda}><Estado estado={c.estadoCita} /></td>
                   <td className={`${celda} max-w-[180px] truncate text-[#6B5A64]`}>{c.observaciones || '—'}</td>
-                  <td className={celda}><Acciones /></td>
+                  <td className={celda}><Acciones onView={() => openAction('detail', c)} onEdit={() => openAction('edit', c)} onDelete={() => openAction('cancel', c)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -126,7 +161,7 @@ export const Agenda = () => {
 
         {/* Tarjetas (celular) */}
         <div className="space-y-3 p-3 md:hidden">
-          {citas.map((c) => (
+          {registros.map((c) => (
             <article key={c.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                 <span>Cita N.º {c.id}</span>
@@ -141,7 +176,7 @@ export const Agenda = () => {
                 <dt className="text-[#6B5A64]">Cabina</dt><dd className="text-right">{c.cabina}</dd>
                 {c.observaciones && <><dt className="text-[#6B5A64]">Observaciones</dt><dd className="text-right text-[#6B5A64]">{c.observaciones}</dd></>}
               </dl>
-              <div className="flex justify-end"><Acciones size="h-11 w-11" /></div>
+              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => openAction('detail', c)} onEdit={() => openAction('edit', c)} onDelete={() => openAction('cancel', c)} /></div>
             </article>
           ))}
         </div>
@@ -232,6 +267,50 @@ export const Agenda = () => {
               <button type="button" className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}>
                 Guardar
               </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'detail' && (
+        <Modal title={`Detalle de cita N.º ${actionModal.item.id}`} onClose={closeAction}>
+          <dl className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            {Object.entries(camposCita).map(([campo, etiqueta]) => (
+              <div key={campo}><dt className="text-sm font-semibold text-[#6B5A64]">{etiqueta}</dt><dd className="mt-1">{actionModal.item[campo] || '—'}</dd></div>
+            ))}
+          </dl>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'edit' && (
+        <Modal title={`Editar cita N.º ${actionModal.item.id}`} onClose={closeAction}>
+          <form onSubmit={saveEdit} className="space-y-4 p-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {Object.entries(camposCita).map(([campo, etiqueta]) => (
+                <label key={campo} className="space-y-1">
+                  <span className="block text-sm font-semibold text-[#3D2C33]">{etiqueta}</span>
+                  {campo === 'estadoCita' ? (
+                    <select value={formData[campo]} onChange={(event) => setFormData({ ...formData, [campo]: event.target.value })} className={`w-full ${control}`}>
+                      <option>Confirmada</option><option>Pendiente</option><option>Cancelada</option>
+                    </select>
+                  ) : (
+                    <input type="text" value={formData[campo]} onChange={(event) => setFormData({ ...formData, [campo]: event.target.value })} className={`w-full ${control}`} />
+                  )}
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={closeAction} className={`rounded-[10px] border border-[#D9BCC8] px-4 py-2.5 text-sm font-semibold text-[#3D2C33] ${focus}`}>Cancelar</button>
+              <button type="submit" className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white ${focus}`}>Guardar cambios</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'cancel' && (
+        <Modal title="Cancelar cita" onClose={closeAction}>
+          <div className="space-y-5 p-5">
+            <p>¿Seguro que deseas cancelar la cita de <strong>{actionModal.item.cliente}</strong> el {actionModal.item.fecha}?</p>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={closeAction} className={`rounded-[10px] border border-[#D9BCC8] px-4 py-2.5 text-sm font-semibold text-[#3D2C33] ${focus}`}>Volver</button>
+              <button type="button" onClick={cancelSelected} className={`rounded-[10px] bg-[#B3261E] px-4 py-2.5 text-sm font-semibold text-white ${focus}`}>Cancelar cita</button>
             </div>
           </div>
         </Modal>
