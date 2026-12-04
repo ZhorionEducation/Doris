@@ -25,27 +25,11 @@ export const RolesDetailModal = ({ rol, onClose }) => (
           </span>
         </Dato>
         <div className="sm:col-span-2">
-          <Dato etiqueta="Descripción">{rol.descripcion || 'Sin descripción'}</Dato>
+          <Dato etiqueta="Descripción">
+            {rol.descripcion || 'Sin descripción'}
+          </Dato>
         </div>
       </dl>
-
-      <section aria-label="Permisos asignados">
-        <h3 className="mb-2 font-semibold">Permisos asignados</h3>
-        {rol.permisosAsignados.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">
-            {rol.permisosAsignados.map((permiso) => (
-              <li
-                key={permiso}
-                className="rounded-md bg-[#F9E8EE] px-2.5 py-1 text-sm"
-              >
-                {permiso}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-[#6B5A64]">No tiene permisos asignados.</p>
-        )}
-      </section>
 
       <div className="flex justify-end border-t border-[#F4D4E0] pt-4">
         <button

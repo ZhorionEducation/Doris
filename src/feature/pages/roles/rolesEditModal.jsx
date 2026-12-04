@@ -7,60 +7,63 @@ const focus =
 const control =
   `min-h-11 w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-base text-[#3D2C33] ${focus}`
 
-export const RolesEditModal = ({ rol, permisosDisponibles, onClose, onSaved }) => {
-  const [codigo, setCodigo] = useState(rol.codigo)
+export const RolesEditModal = ({ rol, onClose, onSaved }) => {
   const [nombre, setNombre] = useState(rol.nombre)
-  const [descripcion, setDescripcion] = useState(rol.descripcion)
+  const [descripcion, setDescripcion] = useState(rol.descripcion ?? '')
   const [activo, setActivo] = useState(rol.activo)
-  const [permisosAsignados, setPermisosAsignados] = useState(rol.permisosAsignados)
   const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (!codigo.trim() || !nombre.trim()) {
-      setError('El código y el nombre son obligatorios.')
+    const nombreLimpio = nombre.trim()
+
+    if (!nombreLimpio) {
+      setError('El nombre es obligatorio.')
       return
     }
 
-    if (permisosAsignados.length === 0) {
-      setError('Selecciona al menos un permiso.')
-      return
-    }
+    setError('')
+    setGuardando(true)
 
-    onSaved({
-      ...rol,
-      codigo: codigo.trim(),
-      nombre: nombre.trim(),
-      descripcion: descripcion.trim(),
-      activo,
-      permisosAsignados,
-    })
+    try {
+      await onSaved({
+        ...rol,
+        nombre: nombreLimpio,
+        descripcion: descripcion.trim(),
+        activo,
+      })
+    } catch (apiError) {
+      setError(apiError.message || 'No se pudo actualizar el rol.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
   return (
-    <Modal title="Editar rol" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="text-[15px] text-[#3D2C33]">
+    <Modal
+      title="Editar rol"
+      onClose={guardando ? () => {} : onClose}
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="text-[15px] text-[#3D2C33]"
+        aria-busy={guardando}
+      >
         <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
           <div>
-            <label htmlFor="editar-rol-codigo" className="mb-1 block text-sm font-semibold">
-              Código *
-            </label>
-            <input
-              id="editar-rol-codigo"
-              value={codigo}
-              onChange={(event) => {
-                setCodigo(event.target.value)
-                setError('')
-              }}
-              maxLength={30}
-              required
-              className={control}
-            />
+            <span className="mb-1 block text-sm font-semibold">Código</span>
+            <code className="block rounded-md bg-[#F4D4E0] p-3 font-mono">
+              {rol.codigo}
+            </code>
           </div>
 
           <div>
-            <label htmlFor="editar-rol-nombre" className="mb-1 block text-sm font-semibold">
+            <label
+              htmlFor="editar-rol-nombre"
+              className="mb-1 block text-sm font-semibold"
+            >
               Nombre *
             </label>
             <input
@@ -70,66 +73,48 @@ export const RolesEditModal = ({ rol, permisosDisponibles, onClose, onSaved }) =
                 setNombre(event.target.value)
                 setError('')
               }}
-              maxLength={100}
+              maxLength={60}
               required
+              disabled={guardando}
               className={control}
             />
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="editar-rol-descripcion" className="mb-1 block text-sm font-semibold">
+            <label
+              htmlFor="editar-rol-descripcion"
+              className="mb-1 block text-sm font-semibold"
+            >
               Descripción
             </label>
             <textarea
               id="editar-rol-descripcion"
               value={descripcion}
               onChange={(event) => setDescripcion(event.target.value)}
+              maxLength={255}
               rows={3}
+              disabled={guardando}
               className={control}
             />
           </div>
 
           <div>
-            <label htmlFor="editar-rol-estado" className="mb-1 block text-sm font-semibold">
-              Estado *
+            <label
+              htmlFor="editar-rol-estado"
+              className="mb-1 block text-sm font-semibold"
+            >
+              Estado
             </label>
             <select
               id="editar-rol-estado"
               value={activo ? 'Activo' : 'Inactivo'}
               onChange={(event) => setActivo(event.target.value === 'Activo')}
+              disabled={guardando}
               className={control}
             >
               <option>Activo</option>
               <option>Inactivo</option>
             </select>
-          </div>
-
-          <div className="md:col-span-2">
-            <label htmlFor="editar-rol-permisos" className="mb-1 block text-sm font-semibold">
-              Permisos asignados *
-            </label>
-            <select
-              id="editar-rol-permisos"
-              multiple
-              required
-              value={permisosAsignados}
-              onChange={(event) => {
-                setPermisosAsignados(
-                  Array.from(event.target.selectedOptions, (option) => option.value)
-                )
-                setError('')
-              }}
-              className={`${control} min-h-32`}
-            >
-              {permisosDisponibles.map((permiso) => (
-                <option key={permiso} value={permiso}>
-                  {permiso}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1 text-[13px] text-[#6B5A64]">
-              Usa Ctrl o Cmd para seleccionar varios permisos.
-            </p>
           </div>
 
           {error && (
@@ -143,15 +128,17 @@ export const RolesEditModal = ({ rol, permisosDisponibles, onClose, onSaved }) =
           <button
             type="button"
             onClick={onClose}
-            className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}
+            disabled={guardando}
+            className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] disabled:opacity-60 ${focus}`}
           >
             Cancelar
           </button>
           <button
             type="submit"
-            className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+            disabled={guardando}
+            className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 ${focus}`}
           >
-            Guardar cambios
+            {guardando ? 'Guardando...' : 'Guardar cambios'}
           </button>
         </div>
       </form>

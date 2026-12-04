@@ -3,50 +3,38 @@ import Modal from '../../../routers/utils/modal'
 import InsumosServiciosForm from './insumosServiciosForm'
 import { InsumosServiciosDetailModal } from './insumosServiciosDetailModal'
 import { InsumosServiciosEditModal } from './insumosServiciosEditModal'
+import { AccionesIconos } from '../../components/accionesIconos'
 
 const serviciosDisponibles = [
-  'Limpieza facial profunda',
-  'Masaje relajante',
-  'Manicure tradicional',
+  { codigo: 'SRV-001', nombre: 'Limpieza facial profunda' },
+  { codigo: 'SRV-002', nombre: 'Masaje relajante' },
+  { codigo: 'SRV-003', nombre: 'Masaje descontracturante' },
+  { codigo: 'SRV-004', nombre: 'Hidratación corporal' },
+  { codigo: 'SRV-005', nombre: 'Depilación con cera de piernas' },
+  { codigo: 'SRV-006', nombre: 'AAA' },
 ]
 
-const insumosDisponibles = [
-  'Crema hidratante facial 250 ml',
-  'Aceite de almendras 500 ml',
-  'Mascarilla de arcilla 1 kg',
-  'Toallas desechables x50',
+const productosDisponibles = [
+  { id: 1, nombre: 'Crema hidratante facial 250 ml' },
+  { id: 2, nombre: 'Aceite de almendras 500 ml' },
+  { id: 3, nombre: 'Mascarilla de arcilla 1 kg' },
+  { id: 4, nombre: 'Toallas desechables x50' },
+  { id: 5, nombre: 'Aceite esencial de lavanda 30 ml' },
+  { id: 6, nombre: 'Guantes de nitrilo caja x100' },
+  { id: 7, nombre: 'Cera depilatoria 500 g' },
 ]
 
-const unidadesDisponibles = ['unidad', 'ml', 'g', 'kg', 'par', 'paquete']
-
-const insumosEjemplo = [
-  {
-    id: 1,
-    servicio: 'Limpieza facial profunda',
-    insumo: 'Crema hidratante facial 250 ml',
-    cantidad: 10,
-    unidad: 'ml',
-    observaciones: 'Aplicar al finalizar el procedimiento.',
-    estado: 'Activo',
-  },
-  {
-    id: 2,
-    servicio: 'Masaje relajante',
-    insumo: 'Aceite de almendras 500 ml',
-    cantidad: 20,
-    unidad: 'ml',
-    observaciones: 'Uso durante el masaje corporal.',
-    estado: 'Activo',
-  },
-  {
-    id: 3,
-    servicio: 'Manicure tradicional',
-    insumo: 'Toallas desechables x50',
-    cantidad: 1,
-    unidad: 'unidad',
-    observaciones: 'Una toalla por servicio.',
-    estado: 'Inactivo',
-  },
+const insumosIniciales = [
+  { id: 1, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 1, insumo: 'Crema hidratante facial 250 ml', cantidad: 0.02, observaciones: '', activo: true },
+  { id: 2, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 3, insumo: 'Mascarilla de arcilla 1 kg', cantidad: 0.05, observaciones: '', activo: true },
+  { id: 3, servicioCodigo: 'SRV-002', servicio: 'Masaje relajante', productoId: 2, insumo: 'Aceite de almendras 500 ml', cantidad: 0.05, observaciones: '', activo: true },
+  { id: 4, servicioCodigo: 'SRV-002', servicio: 'Masaje relajante', productoId: 4, insumo: 'Toallas desechables x50', cantidad: 1, observaciones: '', activo: true },
+  { id: 5, servicioCodigo: 'SRV-003', servicio: 'Masaje descontracturante', productoId: 2, insumo: 'Aceite de almendras 500 ml', cantidad: 0.08, observaciones: '', activo: true },
+  { id: 6, servicioCodigo: 'SRV-003', servicio: 'Masaje descontracturante', productoId: 4, insumo: 'Toallas desechables x50', cantidad: 2, observaciones: '', activo: true },
+  { id: 7, servicioCodigo: 'SRV-004', servicio: 'Hidratación corporal', productoId: 1, insumo: 'Crema hidratante facial 250 ml', cantidad: 0.05, observaciones: '', activo: true },
+  { id: 8, servicioCodigo: 'SRV-005', servicio: 'Depilación con cera de piernas', productoId: 7, insumo: 'Cera depilatoria 500 g', cantidad: 0.2, observaciones: '', activo: true },
+  { id: 9, servicioCodigo: 'SRV-005', servicio: 'Depilación con cera de piernas', productoId: 4, insumo: 'Toallas desechables x50', cantidad: 1, observaciones: '', activo: true },
+  { id: 10, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 5, insumo: 'Aceite esencial de lavanda 30 ml', cantidad: 22, observaciones: 'www', activo: true },
 ]
 
 const focus =
@@ -57,39 +45,18 @@ const control =
 
 const celda = 'border-b border-[#F4D4E0] px-4 py-3 align-top'
 
-const Estado = ({ estado }) => (
+const Estado = ({ activo }) => (
   <span
     className={`inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-      estado === 'Activo'
-        ? 'bg-[#E3F3EA] text-[#1F5A43]'
-        : 'bg-[#F4D4E0] text-[#6B5A64]'
+      activo ? 'bg-[#E3F3EA] text-[#1F5A43]' : 'bg-[#F4D4E0] text-[#6B5A64]'
     }`}
   >
-    {estado}
+    {activo ? 'Activo' : 'Inactivo'}
   </span>
 )
 
-const Acciones = ({ onView, onEdit }) => (
-  <div className="flex gap-2">
-    <button
-      type="button"
-      onClick={onView}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Ver
-    </button>
-    <button
-      type="button"
-      onClick={onEdit}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Editar
-    </button>
-  </div>
-)
-
 export const InsumosServicios = () => {
-  const [insumos, setInsumos] = useState(insumosEjemplo)
+  const [insumos, setInsumos] = useState(insumosIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todos')
   const [servicioFiltro, setServicioFiltro] = useState('Todos')
@@ -103,7 +70,6 @@ export const InsumosServicios = () => {
     const texto = [
       registro.servicio,
       registro.insumo,
-      registro.unidad,
       registro.observaciones,
     ]
       .join(' ')
@@ -111,7 +77,9 @@ export const InsumosServicios = () => {
 
     const coincideTexto = texto.includes(busquedaNormalizada)
     const coincideEstado =
-      estadoFiltro === 'Todos' || registro.estado === estadoFiltro
+      estadoFiltro === 'Todos' ||
+      (estadoFiltro === 'Activos' && registro.activo) ||
+      (estadoFiltro === 'Inactivos' && !registro.activo)
     const coincideServicio =
       servicioFiltro === 'Todos' || registro.servicio === servicioFiltro
 
@@ -122,8 +90,8 @@ export const InsumosServicios = () => {
     setInsumos((actuales) => [
       ...actuales,
       {
-        id: Math.max(0, ...actuales.map((registro) => registro.id)) + 1,
         ...nuevoInsumo,
+        id: Math.max(0, ...actuales.map((registro) => registro.id)) + 1,
       },
     ])
     setIsCreateModalOpen(false)
@@ -146,6 +114,22 @@ export const InsumosServicios = () => {
       )
     )
     cerrarModalAccion()
+  }
+
+  const desactivarInsumo = (registro) => {
+    if (
+      !window.confirm(
+        `¿Deseas desactivar el insumo "${registro.insumo}" de "${registro.servicio}"?`
+      )
+    ) {
+      return
+    }
+
+    setInsumos((actuales) =>
+      actuales.map((actual) =>
+        actual.id === registro.id ? { ...actual, activo: false } : actual
+      )
+    )
   }
 
   return (
@@ -181,7 +165,7 @@ export const InsumosServicios = () => {
           >
             <option>Todos</option>
             {serviciosDisponibles.map((servicio) => (
-              <option key={servicio}>{servicio}</option>
+              <option key={servicio.codigo}>{servicio.nombre}</option>
             ))}
           </select>
 
@@ -192,8 +176,8 @@ export const InsumosServicios = () => {
             className={control}
           >
             <option>Todos</option>
-            <option>Activo</option>
-            <option>Inactivo</option>
+            <option>Activos</option>
+            <option>Inactivos</option>
           </select>
 
           <button
@@ -212,7 +196,6 @@ export const InsumosServicios = () => {
                 <th className={celda}>Servicio</th>
                 <th className={celda}>Insumo</th>
                 <th className={celda}>Cantidad</th>
-                <th className={celda}>Unidad</th>
                 <th className={celda}>Observaciones</th>
                 <th className={celda}>Estado</th>
                 <th className={celda}>Acciones</th>
@@ -228,24 +211,26 @@ export const InsumosServicios = () => {
                   <td className={`${celda} whitespace-nowrap tabular-nums`}>
                     {registro.cantidad}
                   </td>
-                  <td className={`${celda} whitespace-nowrap`}>{registro.unidad}</td>
                   <td className={`${celda} min-w-[180px]`}>
                     {registro.observaciones || '—'}
                   </td>
                   <td className={`${celda} whitespace-nowrap`}>
-                    <Estado estado={registro.estado} />
+                    <Estado activo={registro.activo} />
                   </td>
                   <td className={`${celda} whitespace-nowrap`}>
-                    <Acciones
+                    <AccionesIconos
+                      active={registro.activo}
+                      label={`la asignación de ${registro.insumo}`}
                       onView={() => abrirModalAccion('detail', registro)}
                       onEdit={() => abrirModalAccion('edit', registro)}
+                      onDeactivate={() => desactivarInsumo(registro)}
                     />
                   </td>
                 </tr>
               ))}
               {insumosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="px-4 py-8 text-center text-[#6B5A64]">
+                  <td colSpan="6" className="px-4 py-8 text-center text-[#6B5A64]">
                     No se encontraron insumos para servicios.
                   </td>
                 </tr>
@@ -265,23 +250,25 @@ export const InsumosServicios = () => {
                   <h2 className="font-bold">{registro.servicio}</h2>
                   <p className="text-sm text-[#6B5A64]">{registro.insumo}</p>
                 </div>
-                <Estado estado={registro.estado} />
+                <Estado activo={registro.activo} />
               </header>
 
               <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                 <dt className="text-[#6B5A64]">Cantidad</dt>
-                <dd className="text-right">
-                  {registro.cantidad} {registro.unidad}
-                </dd>
-                <dt className="text-[#6B5A64]">Observaciones</dt>
-                <dd className="text-right">
-                  {registro.observaciones || '—'}
-                </dd>
+                <dd className="text-right">{registro.cantidad}</dd>
               </dl>
 
-              <Acciones
+              <p className="mb-3 text-sm text-[#6B5A64]">
+                {registro.observaciones || 'Sin observaciones'}
+              </p>
+
+              <AccionesIconos
+                mobile
+                active={registro.activo}
+                label={`la asignación de ${registro.insumo}`}
                 onView={() => abrirModalAccion('detail', registro)}
                 onEdit={() => abrirModalAccion('edit', registro)}
+                onDeactivate={() => desactivarInsumo(registro)}
               />
             </article>
           ))}
@@ -305,8 +292,7 @@ export const InsumosServicios = () => {
         >
           <InsumosServiciosForm
             serviciosDisponibles={serviciosDisponibles}
-            insumosDisponibles={insumosDisponibles}
-            unidadesDisponibles={unidadesDisponibles}
+            productosDisponibles={productosDisponibles}
             onCancel={() => setIsCreateModalOpen(false)}
             onSaved={agregarInsumo}
           />
@@ -324,8 +310,7 @@ export const InsumosServicios = () => {
         <InsumosServiciosEditModal
           registro={insumoSeleccionado}
           serviciosDisponibles={serviciosDisponibles}
-          insumosDisponibles={insumosDisponibles}
-          unidadesDisponibles={unidadesDisponibles}
+          productosDisponibles={productosDisponibles}
           onClose={cerrarModalAccion}
           onSaved={actualizarInsumo}
         />

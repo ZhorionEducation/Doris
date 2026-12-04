@@ -13,10 +13,10 @@ export const InsumosServiciosDetailModal = ({ registro, onClose }) => (
       <dl className="grid gap-4 sm:grid-cols-2">
         <Dato etiqueta="Servicio">{registro.servicio}</Dato>
         <Dato etiqueta="Insumo">{registro.insumo}</Dato>
-        <Dato etiqueta="Cantidad">
-          {registro.cantidad} {registro.unidad}
+        <Dato etiqueta="Cantidad">{registro.cantidad}</Dato>
+        <Dato etiqueta="Estado">
+          {registro.activo ? 'Activo' : 'Inactivo'}
         </Dato>
-        <Dato etiqueta="Estado">{registro.estado}</Dato>
         <div className="sm:col-span-2">
           <Dato etiqueta="Observaciones">
             {registro.observaciones || 'Sin observaciones'}

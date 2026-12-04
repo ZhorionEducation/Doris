@@ -8,128 +8,156 @@ const control =
 
 const InsumosServiciosForm = ({
   serviciosDisponibles,
-  insumosDisponibles,
-  unidadesDisponibles,
+  productosDisponibles,
   onCancel,
   onSaved,
 }) => {
-  const [servicio, setServicio] = useState('')
-  const [insumo, setInsumo] = useState('')
+  const [servicioCodigo, setServicioCodigo] = useState('')
+  const [productoId, setProductoId] = useState('')
   const [cantidad, setCantidad] = useState('')
-  const [unidad, setUnidad] = useState('')
   const [observaciones, setObservaciones] = useState('')
-  const [estado, setEstado] = useState('Activo')
+  const [activo, setActivo] = useState(true)
   const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
     const cantidadNumero = Number(cantidad)
-    if (!Number.isFinite(cantidadNumero) || cantidadNumero <= 0) {
-      setError('La cantidad debe ser mayor que cero.')
+
+    if (!servicioCodigo) {
+      setError('Selecciona un servicio.')
       return
     }
 
-    onSaved({
-      servicio,
-      insumo,
-      cantidad: cantidadNumero,
-      unidad,
-      observaciones: observaciones.trim(),
-      estado,
-    })
+    if (!Number.isInteger(Number(productoId))) {
+      setError('Selecciona un producto.')
+      return
+    }
+
+    if (
+      !Number.isFinite(cantidadNumero) ||
+      cantidadNumero <= 0 ||
+      cantidadNumero > 99999999.99
+    ) {
+      setError('La cantidad debe estar entre 0.01 y 99999999.99.')
+      return
+    }
+
+    setError('')
+    setGuardando(true)
+
+    try {
+      await onSaved({
+        servicioCodigo,
+        servicio:
+          serviciosDisponibles.find(
+            (servicio) => servicio.codigo === servicioCodigo
+          )?.nombre,
+        productoId: Number(productoId),
+        insumo:
+          productosDisponibles.find(
+            (producto) => producto.id === Number(productoId)
+          )?.nombre,
+        cantidad: cantidadNumero,
+        observaciones: observaciones.trim(),
+        activo,
+      })
+    } catch (apiError) {
+      setError(apiError.message || 'No se pudo guardar la asignación.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="text-[15px] text-[#3D2C33]">
+    <form
+      onSubmit={handleSubmit}
+      className="text-[15px] text-[#3D2C33]"
+      aria-busy={guardando}
+    >
       <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
         <div>
-          <label htmlFor="insumo-servicio" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="insumo-servicio"
+            className="mb-1 block text-sm font-semibold"
+          >
             Servicio *
           </label>
           <select
             id="insumo-servicio"
-            value={servicio}
-            onChange={(event) => setServicio(event.target.value)}
+            value={servicioCodigo}
+            onChange={(event) => setServicioCodigo(event.target.value)}
             required
+            disabled={guardando}
             className={control}
           >
             <option value="">Selecciona un servicio</option>
-            {serviciosDisponibles.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
+            {serviciosDisponibles.map((servicio) => (
+              <option key={servicio.codigo} value={servicio.codigo}>
+                {servicio.nombre}
               </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label htmlFor="insumo-producto" className="mb-1 block text-sm font-semibold">
-            Insumo *
+          <label
+            htmlFor="insumo-producto"
+            className="mb-1 block text-sm font-semibold"
+          >
+            Producto/insumo *
           </label>
           <select
             id="insumo-producto"
-            value={insumo}
-            onChange={(event) => setInsumo(event.target.value)}
+            value={productoId}
+            onChange={(event) => setProductoId(event.target.value)}
             required
+            disabled={guardando}
             className={control}
           >
-            <option value="">Selecciona un insumo</option>
-            {insumosDisponibles.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
+            <option value="">Selecciona un producto</option>
+            {productosDisponibles.map((producto) => (
+              <option key={producto.id} value={producto.id}>
+                {producto.nombre}
               </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label htmlFor="insumo-cantidad" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="insumo-cantidad"
+            className="mb-1 block text-sm font-semibold"
+          >
             Cantidad *
           </label>
           <input
             id="insumo-cantidad"
             type="number"
             min="0.01"
-            step="any"
+            max="99999999.99"
+            step="0.01"
             value={cantidad}
-            onChange={(event) => {
-              setCantidad(event.target.value)
-              setError('')
-            }}
+            onChange={(event) => setCantidad(event.target.value)}
             required
+            disabled={guardando}
             className={control}
           />
         </div>
 
         <div>
-          <label htmlFor="insumo-unidad" className="mb-1 block text-sm font-semibold">
-            Unidad *
-          </label>
-          <select
-            id="insumo-unidad"
-            value={unidad}
-            onChange={(event) => setUnidad(event.target.value)}
-            required
-            className={control}
+          <label
+            htmlFor="insumo-estado"
+            className="mb-1 block text-sm font-semibold"
           >
-            <option value="">Selecciona una unidad</option>
-            {unidadesDisponibles.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="insumo-estado" className="mb-1 block text-sm font-semibold">
-            Estado *
+            Estado
           </label>
           <select
             id="insumo-estado"
-            value={estado}
-            onChange={(event) => setEstado(event.target.value)}
+            value={activo ? 'Activo' : 'Inactivo'}
+            onChange={(event) => setActivo(event.target.value === 'Activo')}
+            disabled={guardando}
             className={control}
           >
             <option>Activo</option>
@@ -138,14 +166,19 @@ const InsumosServiciosForm = ({
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="insumo-observaciones" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="insumo-observaciones"
+            className="mb-1 block text-sm font-semibold"
+          >
             Observaciones
           </label>
           <textarea
             id="insumo-observaciones"
             value={observaciones}
             onChange={(event) => setObservaciones(event.target.value)}
+            maxLength={255}
             rows={3}
+            disabled={guardando}
             className={control}
           />
         </div>
@@ -161,15 +194,17 @@ const InsumosServiciosForm = ({
         <button
           type="button"
           onClick={onCancel}
-          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}
+          disabled={guardando}
+          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] disabled:opacity-60 ${focus}`}
         >
           Cancelar
         </button>
         <button
           type="submit"
-          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+          disabled={guardando}
+          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 ${focus}`}
         >
-          Guardar asignación
+          {guardando ? 'Guardando...' : 'Guardar asignación'}
         </button>
       </div>
     </form>
