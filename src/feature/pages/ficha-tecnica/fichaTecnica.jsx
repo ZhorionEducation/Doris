@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import Modal from '../../../routers/utils/modal'
-import FichaTecnicaForm from './fichaTecnicaForm.jsx'
+import FichaTecnicaForm from './fichaTecnicaForm'
 import { FichaTecnicaDetailModal } from './fichaTecnicaDetailModal'
 import FichaTecnicaEdit from './fichaTecnicaEditModal'
 
@@ -42,6 +42,13 @@ const FICHAS_INICIALES = [
   },
 ]
 
+const getServicioInfo = (codigo) =>
+  SERVICIOS_MOCK.find((s) => s.codigo === codigo) || {
+    codigo,
+    nombre: 'Servicio no encontrado',
+    estado: 'Inactivo',
+  }
+
 const Svg = ({ children, className = 'h-5 w-5' }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
     {children}
@@ -71,13 +78,11 @@ export const FichaTecnica = () => {
   const [busqueda, setBusqueda] = useState('')
   const [filtroServicio, setFiltroServicio] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('')
+  const [paginaActual, setPaginaActual] = useState(1)
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [activeModal, setActiveModal] = useState(null) // 'detail' | 'edit' | null
+  const [activeModal, setActiveModal] = useState(null)
   const [selectedFicha, setSelectedFicha] = useState(null)
-
-  const getServicioInfo = (codigo) =>
-    SERVICIOS_MOCK.find((s) => s.codigo === codigo) || { codigo, nombre: 'Servicio no encontrado', estado: 'Inactivo' }
 
   const fichasFiltradas = useMemo(() => {
     return fichas.filter((f) => {
@@ -91,6 +96,12 @@ export const FichaTecnica = () => {
       return coincideTexto && coincideServicio && coincideEstado
     })
   }, [fichas, busqueda, filtroServicio, filtroEstado])
+
+  const registrosPorPagina = 5
+  const totalPaginas = Math.max(1, Math.ceil(fichasFiltradas.length / registrosPorPagina))
+  const paginaSegura = Math.min(paginaActual, totalPaginas)
+  const indiceInicio = (paginaSegura - 1) * registrosPorPagina
+  const fichasPaginadas = fichasFiltradas.slice(indiceInicio, indiceInicio + registrosPorPagina)
 
   const handleCreate = (nuevaFicha) => {
     const nextId = fichas.length > 0 ? Math.max(...fichas.map((f) => f.id)) + 1 : 1
@@ -106,7 +117,6 @@ export const FichaTecnica = () => {
     setSelectedFicha(null)
   }
 
-  // HU-SER-12: Cambiar estado de vigencia Activo / Inactivo
   const handleToggleEstado = (id) => {
     setFichas((prev) =>
       prev.map((f) =>
@@ -144,7 +154,10 @@ export const FichaTecnica = () => {
             <input
               type="search"
               value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
+              onChange={(e) => {
+                setBusqueda(e.target.value)
+                setPaginaActual(1)
+              }}
               placeholder="Buscar por código, nombre o servicio"
               aria-label="Buscar por código, nombre o servicio"
               className={`w-full pl-10 ${control}`}
@@ -153,7 +166,10 @@ export const FichaTecnica = () => {
 
           <select
             value={filtroServicio}
-            onChange={(e) => setFiltroServicio(e.target.value)}
+            onChange={(e) => {
+              setFiltroServicio(e.target.value)
+              setPaginaActual(1)
+            }}
             aria-label="Filtrar por servicio"
             className={control}
           >
@@ -167,7 +183,10 @@ export const FichaTecnica = () => {
 
           <select
             value={filtroEstado}
-            onChange={(e) => setFiltroEstado(e.target.value)}
+            onChange={(e) => {
+              setFiltroEstado(e.target.value)
+              setPaginaActual(1)
+            }}
             aria-label="Filtrar por estado"
             className={control}
           >
@@ -199,14 +218,14 @@ export const FichaTecnica = () => {
               </tr>
             </thead>
             <tbody>
-              {fichasFiltradas.length === 0 ? (
+              {fichasPaginadas.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-[#6B5A64]">
                     No se encontraron fichas técnicas con los filtros seleccionados.
                   </td>
                 </tr>
               ) : (
-                fichasFiltradas.map((ficha) => {
+                fichasPaginadas.map((ficha) => {
                   const servicio = getServicioInfo(ficha.servicio_codigo)
                   return (
                     <tr key={ficha.id} className="hover:bg-[#FDF6F8]">
@@ -254,7 +273,7 @@ export const FichaTecnica = () => {
 
         {/* Vista Tarjetas Móvil */}
         <div className="space-y-3 p-3 md:hidden">
-          {fichasFiltradas.map((ficha) => {
+          {fichasPaginadas.map((ficha) => {
             const servicio = getServicioInfo(ficha.servicio_codigo)
             return (
               <article key={ficha.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
@@ -292,6 +311,56 @@ export const FichaTecnica = () => {
               </article>
             )
           })}
+        </div>
+
+        {/* Barra de paginación */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F4D4E0] px-4 py-3 text-sm text-[#6B5A64]">
+          <p>
+            Mostrando{' '}
+            <strong className="text-[#3D2C33]">
+              {fichasFiltradas.length === 0 ? 0 : indiceInicio + 1}
+            </strong>
+            –
+            <strong className="text-[#3D2C33]">
+              {Math.min(indiceInicio + registrosPorPagina, fichasFiltradas.length)}
+            </strong>{' '}
+            de <strong className="text-[#3D2C33]">{fichasFiltradas.length}</strong> registros
+          </p>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={paginaSegura === 1}
+              onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+              className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+            >
+              Anterior
+            </button>
+
+            {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map((num) => (
+              <button
+                key={num}
+                type="button"
+                onClick={() => setPaginaActual(num)}
+                className={`h-9 w-9 rounded-[10px] text-sm font-semibold ${focus} ${
+                  num === paginaSegura
+                    ? 'bg-[#B83A6E] text-white'
+                    : 'border border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#FDF6F8]'
+                }`}
+              >
+                {num}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              disabled={paginaSegura === totalPaginas}
+              onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
+              className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+            >
+              Siguiente
+            </button>
+          </div>
         </div>
       </div>
 
@@ -343,5 +412,3 @@ export const FichaTecnica = () => {
     </section>
   )
 }
-
-export default FichaTecnica
