@@ -13,18 +13,30 @@ const Field = ({ id, label, hint, children }) => (
   </div>
 )
 
-const UserEdit = ({ onCancel, onSaved }) => {
+const UserEdit = ({ usuario, onCancel, onSaved }) => {
   const handleSubmit = (event) => {
     event.preventDefault()
-    onSaved?.()
+    const datos = new FormData(event.currentTarget)
+    onSaved?.({
+      ...usuario,
+      tipo: usuario.tipo,
+      documento: usuario.documento,
+      nombres: datos.get('nombres'),
+      apellidos: datos.get('apellidos'),
+      telefono: datos.get('telefono'),
+      direccion: datos.get('direccion'),
+      alergia: datos.get('alergia') || 'Ninguna',
+      email: datos.get('email'),
+      rol: datos.get('rol'),
+      ingreso: datos.get('ingreso'),
+      activo: datos.get('estado') === 'Activo'
+    })
   }
 
   return (
     <section className="space-y-6 text-[15px] text-[#3D2C33]">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Usuarios › Gestión de usuarios › Editar usuario</p>
-        <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Editar usuario</h1>
-        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">Modifica los datos que necesites. El documento no se puede cambiar porque identifica a la persona.</p>
+        <p className="mt-1 max-w-[70ch] ml-5 text-[#6B5A64]">Modifica los datos que necesites. El documento no se puede cambiar porque identifica a la persona.</p>
       </header>
 
       <form onSubmit={handleSubmit} className="rounded-xl border border-[#F4D4E0] bg-white">
@@ -33,27 +45,30 @@ const UserEdit = ({ onCancel, onSaved }) => {
           <h2 className="mb-4 text-xl font-semibold">Datos personales</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Field id="tipo" label="Tipo de documento *">
-              <select id="tipo" defaultValue="Cédula de ciudadanía (CC)" disabled className={bloqueado}>
-                <option>Cédula de ciudadanía (CC)</option>
-                <option>Cédula de extranjería (CE)</option>
-                <option>Tarjeta de identidad (TI)</option>
-                <option>Pasaporte</option>
+              <select id="tipo" defaultValue={usuario.tipo} disabled className={bloqueado}>
+                <option value="CC">Cédula de ciudadanía (CC)</option>
+                <option value="CE">Cédula de extranjería (CE)</option>
+                <option value="TI">Tarjeta de identidad (TI)</option>
+                <option value="Pasaporte">Pasaporte</option>
               </select>
             </Field>
             <Field id="documento" label="Número de documento *" hint="Identifica a la persona y no se puede cambiar.">
-              <input id="documento" type="text" inputMode="numeric" defaultValue="1020456789" disabled className={bloqueado} />
+              <input id="documento" type="text" inputMode="numeric" defaultValue={usuario.documento} disabled className={bloqueado} />
             </Field>
             <Field id="nombres" label="Nombres *">
-              <input id="nombres" type="text" defaultValue="Andrés" className={control} />
+              <input id="nombres" name="nombres" type="text" defaultValue={usuario.nombres} className={control} />
             </Field>
             <Field id="apellidos" label="Apellidos *">
-              <input id="apellidos" type="text" defaultValue="Ríos Londoño" className={control} />
+              <input id="apellidos" name="apellidos" type="text" defaultValue={usuario.apellidos} className={control} />
             </Field>
             <Field id="telefono" label="Teléfono">
-              <input id="telefono" type="tel" defaultValue="3115678901" className={control} />
+              <input id="telefono" name="telefono" type="tel" defaultValue={usuario.telefono} className={control} />
             </Field>
             <Field id="direccion" label="Dirección">
-              <input id="direccion" type="text" defaultValue="Cl 33 #65-10" className={control} />
+              <input id="direccion" name="direccion" type="text" defaultValue={usuario.direccion} className={control} />
+            </Field>
+            <Field id="alergia" label="Alergias">
+              <input id="alergia" name="alergia" type="text" defaultValue={usuario.alergia} className={control} />
             </Field>
           </div>
         </div>
@@ -65,10 +80,10 @@ const UserEdit = ({ onCancel, onSaved }) => {
           <h2 className="mb-4 text-xl font-semibold">Cuenta y acceso</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Field id="email" label="Correo electrónico *">
-              <input id="email" type="email" defaultValue="andres.rios@doris.com" className={control} />
+              <input id="email" name="email" type="email" defaultValue={usuario.email} className={control} />
             </Field>
             <Field id="rol" label="Rol *" hint="El rol define qué módulos puede usar.">
-              <select id="rol" defaultValue="Vendedor" className={control}>
+              <select id="rol" name="rol" defaultValue={usuario.rol} className={control}>
                 <option>Selecciona un rol</option>
                 <option>Administrador</option>
                 <option>Gerente</option>
@@ -82,10 +97,10 @@ const UserEdit = ({ onCancel, onSaved }) => {
               <input id="contrasena" type="password" placeholder="Dejar vacío para no cambiarla" className={control} />
             </Field>
             <Field id="ingreso" label="Fecha de ingreso" hint="Solo para empleados.">
-              <input id="ingreso" type="date" defaultValue="2022-05-10" className={control} />
+              <input id="ingreso" name="ingreso" type="date" defaultValue={usuario.ingreso} className={control} />
             </Field>
             <Field id="estado" label="Estado *">
-              <select id="estado" defaultValue="Activo" className={control}>
+              <select id="estado" name="estado" defaultValue={usuario.activo ? 'Activo' : 'Inactivo'} className={control}>
                 <option>Activo</option>
                 <option>Inactivo</option>
               </select>

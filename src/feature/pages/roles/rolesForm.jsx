@@ -6,38 +6,48 @@ const focus =
 const control =
   `min-h-11 w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-base text-[#3D2C33] ${focus}`
 
-const RolesForm = ({ permisosDisponibles, onCancel, onSaved }) => {
+const RolesForm = ({ onCancel, onSaved }) => {
   const [codigo, setCodigo] = useState('')
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [activo, setActivo] = useState(true)
-  const [permisosAsignados, setPermisosAsignados] = useState([])
   const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (!codigo.trim() || !nombre.trim()) {
+    const codigoLimpio = codigo.trim()
+    const nombreLimpio = nombre.trim()
+
+    if (!codigoLimpio || !nombreLimpio) {
       setError('El código y el nombre son obligatorios.')
       return
     }
 
-    if (permisosAsignados.length === 0) {
-      setError('Selecciona al menos un permiso.')
-      return
-    }
+    setError('')
+    setGuardando(true)
 
-    onSaved({
-      codigo: codigo.trim(),
-      nombre: nombre.trim(),
-      descripcion: descripcion.trim(),
-      activo,
-      permisosAsignados,
-    })
+    try {
+      await onSaved({
+        codigo: codigoLimpio,
+        nombre: nombreLimpio,
+        descripcion: descripcion.trim(),
+        activo,
+      })
+    } catch (apiError) {
+      setError(apiError.message || 'No se pudo guardar el rol.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="text-[15px] text-[#3D2C33]">
+    <form
+      onSubmit={handleSubmit}
+      className="text-[15px] text-[#3D2C33]"
+      aria-busy={guardando}
+    >
       <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
         <div>
           <label htmlFor="rol-codigo" className="mb-1 block text-sm font-semibold">
@@ -50,8 +60,9 @@ const RolesForm = ({ permisosDisponibles, onCancel, onSaved }) => {
               setCodigo(event.target.value)
               setError('')
             }}
-            maxLength={30}
+            maxLength={20}
             required
+            disabled={guardando}
             className={control}
           />
         </div>
@@ -67,66 +78,45 @@ const RolesForm = ({ permisosDisponibles, onCancel, onSaved }) => {
               setNombre(event.target.value)
               setError('')
             }}
-            maxLength={100}
+            maxLength={60}
             required
+            disabled={guardando}
             className={control}
           />
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="rol-descripcion" className="mb-1 block text-sm font-semibold">
+          <label
+            htmlFor="rol-descripcion"
+            className="mb-1 block text-sm font-semibold"
+          >
             Descripción
           </label>
           <textarea
             id="rol-descripcion"
             value={descripcion}
             onChange={(event) => setDescripcion(event.target.value)}
+            maxLength={255}
             rows={3}
+            disabled={guardando}
             className={control}
           />
         </div>
 
         <div>
           <label htmlFor="rol-estado" className="mb-1 block text-sm font-semibold">
-            Estado *
+            Estado
           </label>
           <select
             id="rol-estado"
             value={activo ? 'Activo' : 'Inactivo'}
             onChange={(event) => setActivo(event.target.value === 'Activo')}
+            disabled={guardando}
             className={control}
           >
             <option>Activo</option>
             <option>Inactivo</option>
           </select>
-        </div>
-
-        <div className="md:col-span-2">
-          <label htmlFor="rol-permisos" className="mb-1 block text-sm font-semibold">
-            Permisos asignados *
-          </label>
-          <select
-            id="rol-permisos"
-            multiple
-            required
-            value={permisosAsignados}
-            onChange={(event) => {
-              setPermisosAsignados(
-                Array.from(event.target.selectedOptions, (option) => option.value)
-              )
-              setError('')
-            }}
-            className={`${control} min-h-32`}
-          >
-            {permisosDisponibles.map((permiso) => (
-              <option key={permiso} value={permiso}>
-                {permiso}
-              </option>
-            ))}
-          </select>
-          <p className="mt-1 text-[13px] text-[#6B5A64]">
-            Usa Ctrl o Cmd para seleccionar varios permisos.
-          </p>
         </div>
 
         {error && (
@@ -140,15 +130,17 @@ const RolesForm = ({ permisosDisponibles, onCancel, onSaved }) => {
         <button
           type="button"
           onClick={onCancel}
-          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}
+          disabled={guardando}
+          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] disabled:opacity-60 ${focus}`}
         >
           Cancelar
         </button>
         <button
           type="submit"
-          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+          disabled={guardando}
+          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 ${focus}`}
         >
-          Guardar rol
+          {guardando ? 'Guardando...' : 'Guardar rol'}
         </button>
       </div>
     </form>

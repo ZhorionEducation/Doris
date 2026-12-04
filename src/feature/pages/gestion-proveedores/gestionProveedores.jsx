@@ -9,6 +9,19 @@ const proveedores = [
   { id: 4, razonSocial: 'Natural Spa Suppliers S.A.S.', tipoDocumento: 'NIT', numeroDocumento: '900.987.654-3', nombreComercial: 'NaturalSpa', nombreContacto: 'Luisa Martínez', email: 'luisa@naturalspa.com', telefono: '3187654321', direccion: 'Cll 10 # 5-20, Pereira', categoria: 'Spa', estado: 'Activo' },
 ]
 
+const camposProveedor = {
+  razonSocial: 'Razón social',
+  tipoDocumento: 'Tipo de documento',
+  numeroDocumento: 'Número de documento',
+  nombreComercial: 'Nombre comercial',
+  nombreContacto: 'Nombre de contacto',
+  email: 'Email',
+  telefono: 'Teléfono',
+  direccion: 'Dirección',
+  categoria: 'Categoría',
+  estado: 'Estado',
+}
+
 // Iconos de línea (trazo 1.8, 20 x 20)
 const Svg = ({ children, className = 'h-5 w-5' }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -38,25 +51,48 @@ const Estado = ({ estado }) => (
   </span>
 )
 
-const Acciones = ({ size = 'h-9 w-9' }) => (
+const Acciones = ({ size = 'h-9 w-9', onView, onEdit, onDelete }) => (
   <div className="flex gap-2">
-    <button type="button" title="Ver detalle" aria-label="Ver detalle" className={`${iconBtn} ${size}`}><IconEye /></button>
-    <button type="button" title="Editar"      aria-label="Editar"      className={`${iconBtn} ${size}`}><IconEdit /></button>
-    <button type="button" title="Eliminar"    aria-label="Eliminar"    className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
+    <button type="button" title="Ver detalle" aria-label="Ver detalle" onClick={onView} className={`${iconBtn} ${size}`}><IconEye /></button>
+    <button type="button" title="Editar"      aria-label="Editar"      onClick={onEdit} className={`${iconBtn} ${size}`}><IconEdit /></button>
+    <button type="button" title="Eliminar"    aria-label="Eliminar"    onClick={onDelete} className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
   </div>
 )
 
 export const GestionProveedores = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [registros, setRegistros] = useState(proveedores)
+  const [actionModal, setActionModal] = useState(null)
+  const [formData, setFormData] = useState(null)
+
+  const openAction = (mode, proveedor) => {
+    setActionModal({ mode, item: proveedor })
+    setFormData(mode === 'edit' ? { ...proveedor } : null)
+  }
+  const closeAction = () => {
+    setActionModal(null)
+    setFormData(null)
+  }
+  const saveEdit = (event) => {
+    event.preventDefault()
+    setRegistros((actuales) => actuales.map((proveedor) => (
+      proveedor.id === actionModal.item.id ? formData : proveedor
+    )))
+    closeAction()
+  }
+  const deleteSelected = () => {
+    setRegistros((actuales) => actuales.filter((proveedor) => proveedor.id !== actionModal.item.id))
+    closeAction()
+  }
 
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
-      {/* Encabezado */}
+
+<section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">      {/* Encabezado */}
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Proveedores › Gestión de proveedores</p>
+        
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Gestión de proveedores</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
-          Administra los proveedores del spa. Registra razón social, tipo de documento, contacto, categoría y estado de cada proveedor.
+          Administra los proveedores del spa. 
         </p>
       </header>
 
@@ -99,16 +135,13 @@ export const GestionProveedores = () => {
                 <th className="border-b border-[#F4D4E0] px-4 py-3">N.º documento</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Nombre comercial</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Contacto</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Email</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Teléfono</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Dirección</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Categoría</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Estado</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {proveedores.map((p) => (
+              {registros.map((p) => (
                 <tr key={p.id} className="hover:bg-[#FDF6F8]">
                   <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{p.id}</code></td>
                   <td className={`${celda} font-semibold`}>{p.razonSocial}</td>
@@ -116,12 +149,9 @@ export const GestionProveedores = () => {
                   <td className={celda}>{p.numeroDocumento}</td>
                   <td className={celda}>{p.nombreComercial}</td>
                   <td className={celda}>{p.nombreContacto}</td>
-                  <td className={celda}>{p.email}</td>
-                  <td className={celda}>{p.telefono}</td>
-                  <td className={celda}>{p.direccion}</td>
                   <td className={celda}>{p.categoria}</td>
                   <td className={celda}><Estado estado={p.estado} /></td>
-                  <td className={celda}><Acciones /></td>
+                  <td className={celda}><Acciones onView={() => openAction('detail', p)} onEdit={() => openAction('edit', p)} onDelete={() => openAction('delete', p)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -130,7 +160,7 @@ export const GestionProveedores = () => {
 
         {/* Tarjetas (celular) */}
         <div className="space-y-3 p-3 md:hidden">
-          {proveedores.map((p) => (
+          {registros.map((p) => (
             <article key={p.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                 <span>{p.razonSocial}</span>
@@ -141,11 +171,9 @@ export const GestionProveedores = () => {
                 <dt className="text-[#6B5A64]">N.º documento</dt><dd className="text-right">{p.numeroDocumento}</dd>
                 <dt className="text-[#6B5A64]">Nombre comercial</dt><dd className="text-right">{p.nombreComercial}</dd>
                 <dt className="text-[#6B5A64]">Contacto</dt><dd className="text-right">{p.nombreContacto}</dd>
-                <dt className="text-[#6B5A64]">Email</dt><dd className="text-right">{p.email}</dd>
-                <dt className="text-[#6B5A64]">Teléfono</dt><dd className="text-right">{p.telefono}</dd>
                 <dt className="text-[#6B5A64]">Categoría</dt><dd className="text-right">{p.categoria}</dd>
               </dl>
-              <div className="flex justify-end"><Acciones size="h-11 w-11" /></div>
+              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => openAction('detail', p)} onEdit={() => openAction('edit', p)} onDelete={() => openAction('delete', p)} /></div>
             </article>
           ))}
         </div>
@@ -222,6 +250,53 @@ export const GestionProveedores = () => {
               <button type="button" className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}>
                 Guardar
               </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'detail' && (
+        <Modal title="Detalle del proveedor" onClose={closeAction}>
+          <dl className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            {Object.entries(camposProveedor).map(([campo, etiqueta]) => (
+              <div key={campo}>
+                <dt className="text-sm font-semibold text-[#6B5A64]">{etiqueta}</dt>
+                <dd className="mt-1 text-[#3D2C33]">{actionModal.item[campo]}</dd>
+              </div>
+            ))}
+          </dl>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'edit' && (
+        <Modal title="Editar proveedor" onClose={closeAction}>
+          <form onSubmit={saveEdit} className="space-y-4 p-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {Object.entries(camposProveedor).map(([campo, etiqueta]) => (
+                <label key={campo} className="space-y-1">
+                  <span className="block text-sm font-semibold text-[#3D2C33]">{etiqueta}</span>
+                  {campo === 'estado' || campo === 'categoria' ? (
+                    <select value={formData[campo]} onChange={(event) => setFormData({ ...formData, [campo]: event.target.value })} className={`w-full ${control}`}>
+                      {(campo === 'estado' ? ['Activo', 'Inactivo'] : ['Cosméticos', 'Aromaterapia', 'Insumos', 'Spa']).map((opcion) => <option key={opcion}>{opcion}</option>)}
+                    </select>
+                  ) : (
+                    <input type={campo === 'email' ? 'email' : campo === 'telefono' ? 'tel' : 'text'} value={formData[campo]} onChange={(event) => setFormData({ ...formData, [campo]: event.target.value })} className={`w-full ${control}`} />
+                  )}
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={closeAction} className={`rounded-[10px] border border-[#D9BCC8] px-4 py-2.5 text-sm font-semibold text-[#3D2C33] ${focus}`}>Cancelar</button>
+              <button type="submit" className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white ${focus}`}>Guardar cambios</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {actionModal && actionModal.mode === 'delete' && (
+        <Modal title="Eliminar proveedor" onClose={closeAction}>
+          <div className="space-y-5 p-5">
+            <p>¿Seguro que deseas eliminar a <strong>{actionModal.item.razonSocial}</strong>?</p>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={closeAction} className={`rounded-[10px] border border-[#D9BCC8] px-4 py-2.5 text-sm font-semibold text-[#3D2C33] ${focus}`}>Cancelar</button>
+              <button type="button" onClick={deleteSelected} className={`rounded-[10px] bg-[#B3261E] px-4 py-2.5 text-sm font-semibold text-white ${focus}`}>Eliminar</button>
             </div>
           </div>
         </Modal>

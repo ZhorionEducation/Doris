@@ -3,46 +3,92 @@ import Modal from '../../../routers/utils/modal'
 import GestionServiciosForm from './gestionServiciosForm'
 import { GestionServiciosDetailModal } from './gestionServiciosDetailModal'
 import { GestionServiciosEditModal } from './gestionServiciosEditModal'
+import { AccionesIconos } from '../../components/accionesIconos'
 
-const categoriasDisponibles = [
-  'Facial',
-  'Corporal',
-  'Masajes',
-  'Manicure y pedicure',
+const categorias = [
+  { id: 1, nombre: 'Faciales' },
+  { id: 2, nombre: 'Masajes' },
+  { id: 3, nombre: 'Corporales' },
+  { id: 4, nombre: 'Depilación' },
+  { id: 5, nombre: 'Paquetes' },
 ]
 
-const serviciosEjemplo = [
+const serviciosIniciales = [
   {
-    id: 1,
     codigo: 'SRV-001',
+    categoriaId: 1,
+    categoria: 'Faciales',
     nombre: 'Limpieza facial profunda',
-    categoria: 'Facial',
     duracion: 60,
-    precioBase: 95000,
-    descuento: 10,
-    descripcion: 'Limpieza facial profunda con productos especializados.',
+    precioBase: 90000,
+    descuento: 0,
+    descripcion: 'Limpieza, exfoliación e hidratación del rostro',
+    observaciones: '',
+    activo: true,
   },
   {
-    id: 2,
     codigo: 'SRV-002',
-    nombre: 'Masaje relajante',
+    categoriaId: 2,
     categoria: 'Masajes',
+    nombre: 'Masaje relajante',
     duracion: 60,
     precioBase: 120000,
-    descuento: 0,
-    descripcion: 'Masaje corporal para relajación y bienestar.',
+    descuento: 10,
+    descripcion: 'Masaje de cuerpo completo con aceites',
+    observaciones: '',
+    activo: true,
   },
   {
-    id: 3,
     codigo: 'SRV-003',
-    nombre: 'Manicure tradicional',
-    categoria: 'Manicure y pedicure',
-    duracion: 45,
-    precioBase: 45000,
+    categoriaId: 2,
+    categoria: 'Masajes',
+    nombre: 'Masaje descontracturante',
+    duracion: 90,
+    precioBase: 160000,
+    descuento: 0,
+    descripcion: 'Masaje terapéutico para tensión muscular',
+    observaciones: '',
+    activo: true,
+  },
+  {
+    codigo: 'SRV-004',
+    categoriaId: 3,
+    categoria: 'Corporales',
+    nombre: 'Hidratación corporal',
+    duracion: 75,
+    precioBase: 140000,
     descuento: 5,
-    descripcion: 'Limado, cuidado de uñas y aplicación de esmalte.',
+    descripcion: 'Exfoliación e hidratación de todo el cuerpo',
+    observaciones: '',
+    activo: true,
+  },
+  {
+    codigo: 'SRV-005',
+    categoriaId: 4,
+    categoria: 'Depilación',
+    nombre: 'Depilación con cera de piernas',
+    duracion: 45,
+    precioBase: 70000,
+    descuento: 0,
+    descripcion: 'Depilación completa de piernas',
+    observaciones: '',
+    activo: true,
+  },
+  {
+    codigo: 'SRV-006',
+    categoriaId: 1,
+    categoria: 'Faciales',
+    nombre: 'AAA',
+    duracion: 333,
+    precioBase: 1111111,
+    descuento: 0,
+    descripcion: 'eee',
+    observaciones: 'eeee',
+    activo: true,
   },
 ]
+
+const elementosPorPagina = 4
 
 const focus =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
@@ -57,31 +103,23 @@ const formatoPrecio = (valor) =>
     style: 'currency',
     currency: 'COP',
     maximumFractionDigits: 0,
-  }).format(valor)
+  }).format(Number(valor) || 0)
 
-const Acciones = ({ onView, onEdit }) => (
-  <div className="flex gap-2">
-    <button
-      type="button"
-      onClick={onView}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Ver
-    </button>
-    <button
-      type="button"
-      onClick={onEdit}
-      className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-2 text-sm hover:bg-[#F4D4E0] ${focus}`}
-    >
-      Editar
-    </button>
-  </div>
+const Estado = ({ activo }) => (
+  <span
+    className={`inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+      activo ? 'bg-[#E3F3EA] text-[#1F5A43]' : 'bg-[#F4D4E0] text-[#6B5A64]'
+    }`}
+  >
+    {activo ? 'Activo' : 'Inactivo'}
+  </span>
 )
 
 export const GestionServicios = () => {
-  const [servicios, setServicios] = useState(serviciosEjemplo)
+  const [servicios, setServicios] = useState(serviciosIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [categoriaFiltro, setCategoriaFiltro] = useState('Todas')
+  const [pagina, setPagina] = useState(1)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [servicioSeleccionado, setServicioSeleccionado] = useState(null)
   const [modalActivo, setModalActivo] = useState(null)
@@ -105,14 +143,21 @@ export const GestionServicios = () => {
     return coincideTexto && coincideCategoria
   })
 
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(serviciosFiltrados.length / elementosPorPagina)
+  )
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const inicio = (paginaActual - 1) * elementosPorPagina
+  const fin = Math.min(inicio + elementosPorPagina, serviciosFiltrados.length)
+  const serviciosPagina = serviciosFiltrados.slice(
+    inicio,
+    inicio + elementosPorPagina
+  )
+
   const agregarServicio = (nuevoServicio) => {
-    setServicios((actuales) => [
-      ...actuales,
-      {
-        id: Math.max(0, ...actuales.map((servicio) => servicio.id)) + 1,
-        ...nuevoServicio,
-      },
-    ])
+    setServicios((actuales) => [...actuales, nuevoServicio])
+    setPagina(1)
     setIsCreateModalOpen(false)
   }
 
@@ -129,18 +174,31 @@ export const GestionServicios = () => {
   const actualizarServicio = (servicioActualizado) => {
     setServicios((actuales) =>
       actuales.map((servicio) =>
-        servicio.id === servicioActualizado.id ? servicioActualizado : servicio
+        servicio.codigo === servicioActualizado.codigo
+          ? servicioActualizado
+          : servicio
       )
     )
     cerrarModalAccion()
   }
 
+  const desactivarServicio = (servicio) => {
+    if (!window.confirm(`¿Deseas desactivar el servicio "${servicio.nombre}"?`)) {
+      return
+    }
+
+    setServicios((actuales) =>
+      actuales.map((actual) =>
+        actual.codigo === servicio.codigo
+          ? { ...actual, activo: false }
+          : actual
+      )
+    )
+  }
+
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
+    <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">
-          Inicio › Servicios › Gestión de servicios
-        </p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
           Gestión de servicios
         </h1>
@@ -154,7 +212,10 @@ export const GestionServicios = () => {
           <input
             type="search"
             value={busqueda}
-            onChange={(event) => setBusqueda(event.target.value)}
+            onChange={(event) => {
+              setBusqueda(event.target.value)
+              setPagina(1)
+            }}
             placeholder="Buscar por código, nombre o categoría"
             aria-label="Buscar servicios"
             className={`min-w-[200px] flex-1 ${control}`}
@@ -162,13 +223,16 @@ export const GestionServicios = () => {
 
           <select
             value={categoriaFiltro}
-            onChange={(event) => setCategoriaFiltro(event.target.value)}
+            onChange={(event) => {
+              setCategoriaFiltro(event.target.value)
+              setPagina(1)
+            }}
             aria-label="Filtrar por categoría"
             className={control}
           >
             <option>Todas</option>
-            {categoriasDisponibles.map((categoria) => (
-              <option key={categoria}>{categoria}</option>
+            {categorias.map((categoria) => (
+              <option key={categoria.id}>{categoria.nombre}</option>
             ))}
           </select>
 
@@ -191,13 +255,13 @@ export const GestionServicios = () => {
                 <th className={celda}>Duración</th>
                 <th className={`${celda} text-right`}>Precio base</th>
                 <th className={celda}>Descuento</th>
-                <th className={celda}>Descripción</th>
+                <th className={celda}>Estado</th>
                 <th className={celda}>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {serviciosFiltrados.map((servicio) => (
-                <tr key={servicio.id} className="hover:bg-[#FDF6F8]">
+              {serviciosPagina.map((servicio) => (
+                <tr key={servicio.codigo} className="hover:bg-[#FDF6F8]">
                   <td className={`${celda} whitespace-nowrap`}>
                     <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">
                       {servicio.codigo}
@@ -206,7 +270,9 @@ export const GestionServicios = () => {
                   <td className={`${celda} min-w-[160px] font-semibold`}>
                     {servicio.nombre}
                   </td>
-                  <td className={`${celda} whitespace-nowrap`}>{servicio.categoria}</td>
+                  <td className={`${celda} whitespace-nowrap`}>
+                    {servicio.categoria}
+                  </td>
                   <td className={`${celda} whitespace-nowrap`}>
                     {servicio.duracion} min
                   </td>
@@ -216,13 +282,16 @@ export const GestionServicios = () => {
                   <td className={`${celda} whitespace-nowrap`}>
                     {servicio.descuento} %
                   </td>
-                  <td className={`${celda} min-w-[200px]`}>
-                    {servicio.descripcion || '—'}
+                  <td className={`${celda} whitespace-nowrap`}>
+                    <Estado activo={servicio.activo} />
                   </td>
                   <td className={`${celda} whitespace-nowrap`}>
-                    <Acciones
+                    <AccionesIconos
+                      active={servicio.activo}
+                      label={`el servicio ${servicio.nombre}`}
                       onView={() => abrirModalAccion('detail', servicio)}
                       onEdit={() => abrirModalAccion('edit', servicio)}
+                      onDeactivate={() => desactivarServicio(servicio)}
                     />
                   </td>
                 </tr>
@@ -239,9 +308,9 @@ export const GestionServicios = () => {
         </div>
 
         <div className="space-y-3 p-3 md:hidden">
-          {serviciosFiltrados.map((servicio) => (
+          {serviciosPagina.map((servicio) => (
             <article
-              key={servicio.id}
+              key={servicio.codigo}
               className="rounded-xl border border-[#F4D4E0] p-3.5"
             >
               <header className="mb-2 flex items-start justify-between gap-2">
@@ -251,10 +320,12 @@ export const GestionServicios = () => {
                     {servicio.codigo}
                   </code>
                 </div>
-                <span className="rounded-full bg-[#F9E8EE] px-2.5 py-0.5 text-sm">
-                  {servicio.categoria}
-                </span>
+                <Estado activo={servicio.activo} />
               </header>
+
+              <p className="mb-1 text-sm text-[#6B5A64]">
+                {servicio.categoria}
+              </p>
 
               <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                 <dt className="text-[#6B5A64]">Duración</dt>
@@ -271,9 +342,13 @@ export const GestionServicios = () => {
                 {servicio.descripcion || 'Sin descripción'}
               </p>
 
-              <Acciones
+              <AccionesIconos
+                mobile
+                active={servicio.activo}
+                label={`el servicio ${servicio.nombre}`}
                 onView={() => abrirModalAccion('detail', servicio)}
                 onEdit={() => abrirModalAccion('edit', servicio)}
+                onDeactivate={() => desactivarServicio(servicio)}
               />
             </article>
           ))}
@@ -284,16 +359,58 @@ export const GestionServicios = () => {
           )}
         </div>
 
-        <p className="p-4 text-sm text-[#6B5A64]" aria-live="polite">
-          {serviciosFiltrados.length}{' '}
-          {serviciosFiltrados.length === 1 ? 'servicio' : 'servicios'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
+          <span>
+            Mostrando {serviciosFiltrados.length === 0 ? 0 : inicio + 1} a {fin} de{' '}
+            {serviciosFiltrados.length} servicios
+          </span>
+          <nav aria-label="Paginación de servicios" className="flex gap-1">
+            <button
+              type="button"
+              disabled={paginaActual === 1}
+              onClick={() => setPagina(paginaActual - 1)}
+              aria-label="Página anterior"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold disabled:opacity-45 ${focus}`}
+            >
+              ‹
+            </button>
+            {Array.from({ length: totalPaginas }, (_, indice) => indice + 1).map(
+              (numero) => (
+                <button
+                  key={numero}
+                  type="button"
+                  onClick={() => setPagina(numero)}
+                  aria-current={paginaActual === numero ? 'page' : undefined}
+                  className={`h-9 min-w-9 rounded-[10px] border font-semibold ${focus} ${
+                    paginaActual === numero
+                      ? 'border-[#B83A6E] bg-[#B83A6E] text-white'
+                      : 'border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#F4D4E0]'
+                  }`}
+                >
+                  {numero}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              disabled={paginaActual === totalPaginas}
+              onClick={() => setPagina(paginaActual + 1)}
+              aria-label="Página siguiente"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] disabled:opacity-45 ${focus}`}
+            >
+              ›
+            </button>
+          </nav>
+        </div>
       </div>
 
       {isCreateModalOpen && (
-        <Modal title="Crear servicio" onClose={() => setIsCreateModalOpen(false)}>
+        <Modal
+          title="Crear servicio"
+          onClose={() => setIsCreateModalOpen(false)}
+        >
           <GestionServiciosForm
-            categoriasDisponibles={categoriasDisponibles}
+            categoriasDisponibles={categorias}
             onCancel={() => setIsCreateModalOpen(false)}
             onSaved={agregarServicio}
           />
@@ -310,7 +427,7 @@ export const GestionServicios = () => {
       {modalActivo === 'edit' && servicioSeleccionado && (
         <GestionServiciosEditModal
           servicio={servicioSeleccionado}
-          categoriasDisponibles={categoriasDisponibles}
+          categoriasDisponibles={categorias}
           onClose={cerrarModalAccion}
           onSaved={actualizarServicio}
         />
