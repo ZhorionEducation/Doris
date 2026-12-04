@@ -11,27 +11,27 @@ const Svg = ({ children }) => (
   >
     {children}
   </svg>
-)
+);
 
 const IconoVer = () => (
   <Svg>
     <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
     <circle cx="12" cy="12" r="3" />
   </Svg>
-)
+);
 
 const IconoEditar = () => (
   <Svg>
     <path d="M12 20h9" />
     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
   </Svg>
-)
+);
 
 const IconoDesactivar = () => (
   <Svg>
     <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
   </Svg>
-)
+);
 
 export const AccionesIconos = ({
   active,
@@ -41,10 +41,8 @@ export const AccionesIconos = ({
   onDeactivate,
   mobile = false,
 }) => {
-  const buttonSize = mobile ? 'h-11 w-11' : 'h-10 w-10'
-  const buttonStyle =
-    `grid ${buttonSize} place-items-center rounded-[10px] border border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#F4D4E0] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]`
-
+  const buttonSize = mobile ? "h-11 w-11" : "h-10 w-10";
+  const buttonStyle = `grid ${buttonSize} place-items-center rounded-[10px] border border-[#F4D4E0] bg-white text-[#B83A6E] hover:bg-[#F4D4E0] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]`;
   return (
     <div className="flex flex-wrap gap-2">
       <button
@@ -79,5 +77,5 @@ export const AccionesIconos = ({
         </button>
       )}
     </div>
-  )
-}
+  );
+};
