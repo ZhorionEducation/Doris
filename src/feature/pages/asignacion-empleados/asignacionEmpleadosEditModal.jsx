@@ -1,0 +1,169 @@
+import { useState } from 'react'
+
+const TURNOS = [
+  'Mañana (08:00 - 13:00)',
+  'Tarde (13:00 - 18:00)',
+  'Jornada completa (08:00 - 18:00)',
+]
+
+const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
+const control = `w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-[15px] text-[#3D2C33] ${focus}`
+const labelCls = 'mb-1.5 block text-sm font-semibold text-[#3D2C33]'
+
+export default function AsignacionEdit({ asignacion, empleados, servicios, asignacionesExistentes, onCancel, onSaved }) {
+  const [form, setForm] = useState({
+    empleado_documento: asignacion.empleado_documento,
+    servicio_codigo: asignacion.servicio_codigo,
+    turno: asignacion.turno,
+    fecha_asignacion: asignacion.fecha_asignacion,
+    observaciones: asignacion.observaciones || '',
+    estado: asignacion.estado,
+  })
+  const [error, setError] = useState('')
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setForm((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setError('')
+
+    if (!form.empleado_documento || !form.servicio_codigo || !form.fecha_asignacion) {
+      setError('Empleado, servicio y fecha de asignación son obligatorios.')
+      return
+    }
+
+    // CA-SER-16: Validar que el empleado esté activo
+    const empleado = empleados.find((emp) => emp.documento === form.empleado_documento)
+    if (!empleado || empleado.estado !== 'Activo') {
+      setError('El empleado seleccionado se encuentra inactivo y no puede ser asignado.')
+      return
+    }
+
+    const duplicado = asignacionesExistentes.some(
+      (a) =>
+        a.empleado_documento === form.empleado_documento &&
+        a.servicio_codigo === form.servicio_codigo &&
+        a.id !== asignacion.id
+    )
+    if (duplicado) {
+      setError('Ya existe otra asignación con ese mismo empleado y servicio.')
+      return
+    }
+
+    onSaved({
+      ...asignacion,
+      empleado_documento: form.empleado_documento,
+      servicio_codigo: form.servicio_codigo,
+      turno: form.turno,
+      fecha_asignacion: form.fecha_asignacion,
+      observaciones: form.observaciones.trim(),
+      estado: form.estado,
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 text-[15px] text-[#3D2C33]">
+      {error && (
+        <p className="rounded-[10px] border border-[#F5C2C7] bg-[#FDF2F4] px-3 py-2 text-sm text-[#B3261E]">
+          {error}
+        </p>
+      )}
+
+      <div>
+        <label htmlFor="edit-empleado" className={labelCls}>Empleado / Profesional *</label>
+        <select
+          id="edit-empleado"
+          name="empleado_documento"
+          value={form.empleado_documento}
+          onChange={handleChange}
+          className={control}
+        >
+          {empleados.map((emp) => (
+            <option key={emp.documento} value={emp.documento}>
+              {emp.nombre} - CC {emp.documento} {emp.estado !== 'Activo' ? '(Inactivo)' : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="edit-servicio" className={labelCls}>Servicio asignado *</label>
+        <select
+          id="edit-servicio"
+          name="servicio_codigo"
+          value={form.servicio_codigo}
+          onChange={handleChange}
+          className={control}
+        >
+          {servicios.map((srv) => (
+            <option key={srv.codigo} value={srv.codigo}>
+              {srv.codigo} - {srv.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="edit-turno" className={labelCls}>Turno / Disponibilidad *</label>
+          <select id="edit-turno" name="turno" value={form.turno} onChange={handleChange} className={control}>
+            {TURNOS.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="edit-fecha" className={labelCls}>Fecha de asignación *</label>
+          <input
+            id="edit-fecha"
+            type="date"
+            name="fecha_asignacion"
+            value={form.fecha_asignacion}
+            onChange={handleChange}
+            className={control}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="edit-estado" className={labelCls}>Estado</label>
+        <select id="edit-estado" name="estado" value={form.estado} onChange={handleChange} className={control}>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="edit-observaciones" className={labelCls}>Observaciones</label>
+        <textarea
+          id="edit-observaciones"
+          name="observaciones"
+          rows={2}
+          value={form.observaciones}
+          onChange={handleChange}
+          className={control}
+        />
+      </div>
+
+      <footer className="flex flex-col-reverse gap-3 border-t border-[#F4D4E0] pt-4 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={onCancel}
+          className={`min-h-11 rounded-[10px] border border-[#F4D4E0] bg-white px-5 text-sm font-semibold hover:bg-[#F4D4E0] ${focus}`}
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+        >
+          Guardar cambios
+        </button>
+      </footer>
+    </form>
+  )
+}
