@@ -37,6 +37,8 @@ const insumosIniciales = [
   { id: 10, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 5, insumo: 'Aceite esencial de lavanda 30 ml', cantidad: 22, observaciones: 'www', activo: true },
 ]
 
+const elementosPorPagina = 4
+
 const focus =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 
@@ -60,6 +62,7 @@ export const InsumosServicios = () => {
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todos')
   const [servicioFiltro, setServicioFiltro] = useState('Todos')
+  const [pagina, setPagina] = useState(1)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [insumoSeleccionado, setInsumoSeleccionado] = useState(null)
   const [modalActivo, setModalActivo] = useState(null)
@@ -86,6 +89,18 @@ export const InsumosServicios = () => {
     return coincideTexto && coincideEstado && coincideServicio
   })
 
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(insumosFiltrados.length / elementosPorPagina)
+  )
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const inicio = (paginaActual - 1) * elementosPorPagina
+  const fin = Math.min(inicio + elementosPorPagina, insumosFiltrados.length)
+  const insumosPagina = insumosFiltrados.slice(
+    inicio,
+    inicio + elementosPorPagina
+  )
+
   const agregarInsumo = (nuevoInsumo) => {
     setInsumos((actuales) => [
       ...actuales,
@@ -94,6 +109,7 @@ export const InsumosServicios = () => {
         id: Math.max(0, ...actuales.map((registro) => registro.id)) + 1,
       },
     ])
+    setPagina(1)
     setIsCreateModalOpen(false)
   }
 
@@ -133,11 +149,14 @@ export const InsumosServicios = () => {
   }
 
   return (
-    <section className="space-y-6 text-[15px] text-[#3D2C33]">
+    <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
       <header>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
           Insumos de servicios
         </h1>
+        <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
+          Administra los insumos y cantidades requeridos para cada servicio.
+        </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
@@ -145,7 +164,10 @@ export const InsumosServicios = () => {
           <input
             type="search"
             value={busqueda}
-            onChange={(event) => setBusqueda(event.target.value)}
+            onChange={(event) => {
+              setBusqueda(event.target.value)
+              setPagina(1)
+            }}
             placeholder="Buscar por servicio o insumo"
             aria-label="Buscar insumos de servicios"
             className={`min-w-[200px] flex-1 ${control}`}
@@ -153,7 +175,10 @@ export const InsumosServicios = () => {
 
           <select
             value={servicioFiltro}
-            onChange={(event) => setServicioFiltro(event.target.value)}
+            onChange={(event) => {
+              setServicioFiltro(event.target.value)
+              setPagina(1)
+            }}
             aria-label="Filtrar por servicio"
             className={control}
           >
@@ -165,7 +190,10 @@ export const InsumosServicios = () => {
 
           <select
             value={estadoFiltro}
-            onChange={(event) => setEstadoFiltro(event.target.value)}
+            onChange={(event) => {
+              setEstadoFiltro(event.target.value)
+              setPagina(1)
+            }}
             aria-label="Filtrar por estado"
             className={control}
           >
@@ -196,7 +224,7 @@ export const InsumosServicios = () => {
               </tr>
             </thead>
             <tbody>
-              {insumosFiltrados.map((registro) => (
+              {insumosPagina.map((registro) => (
                 <tr key={registro.id} className="hover:bg-[#FDF6F8]">
                   <td className={`${celda} min-w-[170px] font-semibold`}>
                     {registro.servicio}
@@ -234,7 +262,7 @@ export const InsumosServicios = () => {
         </div>
 
         <div className="space-y-3 p-3 md:hidden">
-          {insumosFiltrados.map((registro) => (
+          {insumosPagina.map((registro) => (
             <article
               key={registro.id}
               className="rounded-xl border border-[#F4D4E0] p-3.5"
@@ -273,10 +301,49 @@ export const InsumosServicios = () => {
           )}
         </div>
 
-        <p className="p-4 text-sm text-[#6B5A64]" aria-live="polite">
-          {insumosFiltrados.length}{' '}
-          {insumosFiltrados.length === 1 ? 'registro' : 'registros'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
+          <span>
+            Mostrando {insumosFiltrados.length === 0 ? 0 : inicio + 1} a {fin} de{' '}
+            {insumosFiltrados.length} registros
+          </span>
+          <nav aria-label="Paginación de insumos" className="flex gap-1">
+            <button
+              type="button"
+              disabled={paginaActual === 1}
+              onClick={() => setPagina(paginaActual - 1)}
+              aria-label="Página anterior"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold disabled:opacity-45 ${focus}`}
+            >
+              ‹
+            </button>
+            {Array.from({ length: totalPaginas }, (_, indice) => indice + 1).map(
+              (numero) => (
+                <button
+                  key={numero}
+                  type="button"
+                  onClick={() => setPagina(numero)}
+                  aria-current={paginaActual === numero ? 'page' : undefined}
+                  className={`h-9 min-w-9 rounded-[10px] border font-semibold ${focus} ${
+                    paginaActual === numero
+                      ? 'border-[#B83A6E] bg-[#B83A6E] text-white'
+                      : 'border-[#F4D4E0] bg-white text-[#3D2C33] hover:bg-[#F4D4E0]'
+                  }`}
+                >
+                  {numero}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              disabled={paginaActual === totalPaginas}
+              onClick={() => setPagina(paginaActual + 1)}
+              aria-label="Página siguiente"
+              className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] disabled:opacity-45 ${focus}`}
+            >
+              ›
+            </button>
+          </nav>
+        </div>
       </div>
 
       {isCreateModalOpen && (
