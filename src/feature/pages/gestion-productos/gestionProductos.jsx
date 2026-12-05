@@ -3,6 +3,7 @@ import Modal from '../../../routers/utils/modal'
 import ProductoForm from './gestionProductosForm'
 import { ProductosDetailModal } from './gestionProductosDetailModal'
 import ProductoEdit from './gestionProductosEditModal'
+import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal'
 
 const CATEGORIAS = [
   { id: 1, nombre: 'Cremas y mascarillas' },
@@ -108,6 +109,7 @@ export const GestionProductos = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null) // 'detail' | 'edit' | null
   const [selectedProducto, setSelectedProducto] = useState(null)
+  const [productoEliminar, setProductoEliminar] = useState(null)
 
   const productosFiltrados = useMemo(() => {
     return productos.filter((p) => {
@@ -165,7 +167,6 @@ export const GestionProductos = () => {
   return (
     <section className="space-y-6 p-4 text-[15px] text-[#3D2C33] md:p-6">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Compras › Gestión de productos</p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Gestión de productos</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
           Administra los insumos y productos terminados del SPA, controlando precios y niveles mínimos de inventario.
@@ -277,7 +278,7 @@ export const GestionProductos = () => {
                   return (
                     <tr
                       key={producto.id}
-                      className={stockBajo ? 'bg-[#FFF5F7] hover:bg-[#FCE8EE]' : 'hover:bg-[#FDF6F8]'}
+                      className="bg-white hover:bg-[#FDF6F8]"
                     >
                       <td className={`${celda} whitespace-nowrap`}>
                         <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">
@@ -326,7 +327,7 @@ export const GestionProductos = () => {
                         <Acciones
                           onView={() => openModal('detail', producto)}
                           onEdit={() => openModal('edit', producto)}
-                          onDelete={() => handleDelete(producto.id)}
+                          onDelete={() => setProductoEliminar(producto)}
                         />
                       </td>
                     </tr>
@@ -344,9 +345,7 @@ export const GestionProductos = () => {
             return (
               <article
                 key={producto.id}
-                className={`rounded-xl border border-[#F4D4E0] p-3.5 ${
-                  stockBajo ? 'bg-[#FFF5F7]' : 'bg-white'
-                }`}
+                className="rounded-xl border border-[#F4D4E0] bg-white p-3.5 hover:bg-[#FDF6F8]"
               >
                 <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                   <span>{producto.nombre}</span>
@@ -379,7 +378,7 @@ export const GestionProductos = () => {
                     size="h-11 w-11"
                     onView={() => openModal('detail', producto)}
                     onEdit={() => openModal('edit', producto)}
-                    onDelete={() => handleDelete(producto.id)}
+                    onDelete={() => setProductoEliminar(producto)}
                   />
                 </div>
               </article>
@@ -408,7 +407,7 @@ export const GestionProductos = () => {
               onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
               className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
             >
-              Anterior
+              {'<'}
             </button>
 
             {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map((num) => (
@@ -432,7 +431,7 @@ export const GestionProductos = () => {
               onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
               className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
             >
-              Siguiente
+              {'>'}
             </button>
           </div>
         </div>
@@ -483,8 +482,20 @@ export const GestionProductos = () => {
           />
         </Modal>
       )}
+
+      {/* Modal Confirmar Eliminación */}
+      {productoEliminar && (
+        <ConfirmDeleteModal
+          titulo="Eliminar producto"
+          mensaje="¿De verdad deseas eliminar este producto del catálogo?"
+          nombreElemento={`${productoEliminar.sku} - ${productoEliminar.nombre}`}
+          onCancel={() => setProductoEliminar(null)}
+          onConfirm={() => {
+            handleDelete(productoEliminar.id)
+            setProductoEliminar(null)
+          }}
+        />
+      )}
     </section>
   )
 }
-
-export default GestionProductos
