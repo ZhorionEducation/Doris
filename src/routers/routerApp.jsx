@@ -24,6 +24,7 @@ import { CategoriaProveedores } from '../feature/pages/proveedores/proveedores'
 import { GestionProductos } from '../feature/pages/gestion-productos/gestionProductos'
 import { AsignacionEmpleados } from '../feature/pages/asignacion-empleados/asignacionEmpleados'
 import { FichaTecnica } from '../feature/pages/ficha-tecnica/fichaTecnica'
+import { Indicadores } from '../feature/pages/medicionDesempeno/indicadores'
 
 export const RouterApp = () => {
   return (
@@ -52,6 +53,7 @@ export const RouterApp = () => {
         <Route path="/productos" element={<GestionProductos/>} />
         <Route path="/asignacion-empleados" element={<AsignacionEmpleados/>} />
         <Route path="/ficha-tecnica" element={<FichaTecnica/>} />
+        <Route path="/indicadores" element={<Indicadores/>} />
       </Route>
     </Routes>
   )
