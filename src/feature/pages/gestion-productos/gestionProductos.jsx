@@ -73,6 +73,7 @@ const Svg = ({ children, className = 'h-5 w-5' }) => (
   </svg>
 )
 const IconPlus = () => <Svg><path d="M12 5v14M5 12h14" /></Svg>
+const IconDownload = () => <Svg><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></Svg>
 const IconEye = () => <Svg><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>
 const IconEdit = () => <Svg><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></Svg>
 const IconTrash = () => <Svg><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></Svg>
@@ -132,6 +133,45 @@ export const GestionProductos = () => {
     () => productos.filter((p) => p.stock <= p.stock_minimo),
     [productos]
   )
+
+  const handleDescargarReporte = () => {
+    const encabezados = [
+      'SKU',
+      'Producto',
+      'Categoría',
+      'Unidad de medida',
+      'Stock actual',
+      'Stock mínimo',
+      'Costo unitario (COP)',
+      'Precio venta (COP)',
+      'Estado',
+    ]
+
+    const filas = productosFiltrados.map((p) => [
+      p.sku,
+      `"${p.nombre.replace(/"/g, '""')}"`,
+      `"${getNombreCategoria(p.categoria_id)}"`,
+      p.unidad_medida,
+      p.stock,
+      p.stock_minimo,
+      p.costo_unitario,
+      p.precio_venta,
+      p.estado,
+    ])
+
+    const contenidoCsv =
+      '\uFEFF' + [encabezados.join(';'), ...filas.map((f) => f.join(';'))].join('\n')
+
+    const blob = new Blob([contenidoCsv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const enlace = document.createElement('a')
+    enlace.href = url
+    enlace.download = `reporte_productos_${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(enlace)
+    enlace.click()
+    document.body.removeChild(enlace)
+    URL.revokeObjectURL(url)
+  }
 
   const handleCreate = (nuevoProducto) => {
     const nextId = productos.length > 0 ? Math.max(...productos.map((p) => p.id)) + 1 : 1
@@ -240,6 +280,15 @@ export const GestionProductos = () => {
             <option value="Activo">Activo</option>
             <option value="Inactivo">Inactivo</option>
           </select>
+
+          <button
+            type="button"
+            disabled={productosFiltrados.length === 0}
+            onClick={handleDescargarReporte}
+            className={`inline-flex items-center gap-2 rounded-[10px] border border-[#F4D4E0] bg-white px-4 py-2.5 text-sm font-semibold text-[#B83A6E] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+          >
+            <IconDownload /> Descargar reporte
+          </button>
 
           <button
             type="button"
@@ -499,3 +548,5 @@ export const GestionProductos = () => {
     </section>
   )
 }
+
+export default GestionProductos
