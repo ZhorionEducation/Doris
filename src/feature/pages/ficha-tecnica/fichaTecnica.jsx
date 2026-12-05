@@ -3,6 +3,7 @@ import Modal from '../../../routers/utils/modal'
 import FichaTecnicaForm from './fichaTecnicaForm'
 import { FichaTecnicaDetailModal } from './fichaTecnicaDetailModal'
 import FichaTecnicaEdit from './fichaTecnicaEditModal'
+import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal'
 
 const SERVICIOS_MOCK = [
   { codigo: 'SRV-001', nombre: 'Limpieza facial profunda', duracion_minutos: 60, estado: 'Activo' },
@@ -83,6 +84,7 @@ export const FichaTecnica = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
   const [selectedFicha, setSelectedFicha] = useState(null)
+  const [fichaEliminar, setFichaEliminar] = useState(null)
 
   const fichasFiltradas = useMemo(() => {
     return fichas.filter((f) => {
@@ -137,7 +139,6 @@ export const FichaTecnica = () => {
   return (
     <section className="space-y-6 p-4 text-[15px] text-[#3D2C33] md:p-6">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Servicios › Ficha técnica</p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Gestión de fichas técnicas</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
           Define y estandariza los protocolos, procedimientos y observaciones técnicas asociados a cada servicio del SPA.
@@ -228,7 +229,7 @@ export const FichaTecnica = () => {
                 fichasPaginadas.map((ficha) => {
                   const servicio = getServicioInfo(ficha.servicio_codigo)
                   return (
-                    <tr key={ficha.id} className="hover:bg-[#FDF6F8]">
+                    <tr key={ficha.id} className="bg-white hover:bg-[#FDF6F8]">
                       <td className={`${celda} whitespace-nowrap`}>
                         <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">
                           {ficha.codigo}
@@ -260,7 +261,7 @@ export const FichaTecnica = () => {
                         <Acciones
                           onView={() => openModal('detail', ficha)}
                           onEdit={() => openModal('edit', ficha)}
-                          onDelete={() => handleDelete(ficha.id)}
+                          onDelete={() => setFichaEliminar(ficha)}
                         />
                       </td>
                     </tr>
@@ -276,7 +277,7 @@ export const FichaTecnica = () => {
           {fichasPaginadas.map((ficha) => {
             const servicio = getServicioInfo(ficha.servicio_codigo)
             return (
-              <article key={ficha.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
+              <article key={ficha.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5 hover:bg-[#FDF6F8]">
                 <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                   <span>{ficha.nombre}</span>
                   <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-xs">
@@ -305,7 +306,7 @@ export const FichaTecnica = () => {
                     size="h-11 w-11"
                     onView={() => openModal('detail', ficha)}
                     onEdit={() => openModal('edit', ficha)}
-                    onDelete={() => handleDelete(ficha.id)}
+                    onDelete={() => setFichaEliminar(ficha)}
                   />
                 </div>
               </article>
@@ -334,7 +335,7 @@ export const FichaTecnica = () => {
               onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
               className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
             >
-              Anterior
+              {'<'}
             </button>
 
             {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map((num) => (
@@ -358,7 +359,7 @@ export const FichaTecnica = () => {
               onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
               className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
             >
-              Siguiente
+              {'>'}
             </button>
           </div>
         </div>
@@ -409,6 +410,22 @@ export const FichaTecnica = () => {
           />
         </Modal>
       )}
+
+      {/* Modal Confirmar Eliminación */}
+      {fichaEliminar && (
+        <ConfirmDeleteModal
+          titulo="Eliminar ficha técnica"
+          mensaje="¿De verdad deseas eliminar esta ficha técnica?"
+          nombreElemento={`${fichaEliminar.codigo} - ${fichaEliminar.nombre}`}
+          onCancel={() => setFichaEliminar(null)}
+          onConfirm={() => {
+            handleDelete(fichaEliminar.id)
+            setFichaEliminar(null)
+          }}
+        />
+      )}
     </section>
   )
 }
+
+export default FichaTecnica

@@ -3,6 +3,7 @@ import Modal from '../../../routers/utils/modal'
 import AsignacionForm from './asignacionEmpleadosForm'
 import { AsignacionDetailModal } from './asignacionEmpleadosDetailModal'
 import AsignacionEdit from './asignacionEmpleadosEditModal'
+import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal'
 
 const EMPLEADOS_MOCK = [
   { documento: '1017890001', nombre: 'Valentina Arango Gil', rol: 'Esteticista', estado: 'Activo' },
@@ -106,6 +107,7 @@ export const AsignacionEmpleados = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null) // 'detail' | 'edit' | null
   const [selectedAsignacion, setSelectedAsignacion] = useState(null)
+  const [asignacionEliminar, setAsignacionEliminar] = useState(null)
 
   // CA-SER-15: Filtrar empleados por servicio asignado, estado y texto
   const asignacionesFiltradas = useMemo(() => {
@@ -168,7 +170,6 @@ export const AsignacionEmpleados = () => {
   return (
     <section className="space-y-6 p-4 text-[15px] text-[#3D2C33] md:p-6">
       <header>
-        <p className="text-[13px] text-[#6B5A64]">Inicio › Servicios › Asignación de empleados</p>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Asignación de empleados</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
           Vincula esteticistas y profesionales activos a los servicios del SPA para organizar la atención y disponibilidad en agenda.
@@ -277,7 +278,7 @@ export const AsignacionEmpleados = () => {
                   const empleado = getEmpleadoInfo(item.empleado_documento)
                   const servicio = getServicioInfo(item.servicio_codigo)
                   return (
-                    <tr key={item.id} className="hover:bg-[#FDF6F8]">
+                    <tr key={item.id} className="bg-white hover:bg-[#FDF6F8]">
                       <td className={`${celda} whitespace-nowrap`}>
                         <div className="font-semibold">{empleado.nombre}</div>
                         <span className="text-xs text-[#6B5A64]">CC {item.empleado_documento}</span>
@@ -308,7 +309,7 @@ export const AsignacionEmpleados = () => {
                         <Acciones
                           onView={() => openModal('detail', item)}
                           onEdit={() => openModal('edit', item)}
-                          onDelete={() => handleDelete(item)}
+                          onDelete={() => setAsignacionEliminar(item)}
                         />
                       </td>
                     </tr>
@@ -325,7 +326,7 @@ export const AsignacionEmpleados = () => {
             const empleado = getEmpleadoInfo(item.empleado_documento)
             const servicio = getServicioInfo(item.servicio_codigo)
             return (
-              <article key={item.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
+              <article key={item.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5 hover:bg-[#FDF6F8]">
                 <header className="mb-1 flex items-center justify-between gap-2 font-bold">
                   <span>{empleado.nombre}</span>
                   <code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-xs">
@@ -352,7 +353,7 @@ export const AsignacionEmpleados = () => {
                     size="h-11 w-11"
                     onView={() => openModal('detail', item)}
                     onEdit={() => openModal('edit', item)}
-                    onDelete={() => handleDelete(item)}
+                    onDelete={() => setAsignacionEliminar(item)}
                   />
                 </div>
               </article>
@@ -381,7 +382,7 @@ export const AsignacionEmpleados = () => {
               onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
               className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
             >
-              Anterior
+              {'<'}
             </button>
 
             {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map((num) => (
@@ -405,7 +406,7 @@ export const AsignacionEmpleados = () => {
               onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
               className={`rounded-[10px] border border-[#F4D4E0] bg-white px-3 py-1.5 font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
             >
-              Siguiente
+              {'>'}
             </button>
           </div>
         </div>
@@ -458,6 +459,21 @@ export const AsignacionEmpleados = () => {
             onSaved={handleUpdate}
           />
         </Modal>
+      )}
+
+      {/* Modal Confirmar Eliminación */}
+      {asignacionEliminar && (
+        <ConfirmDeleteModal
+          titulo="Desvincular empleado"
+          mensaje="¿De verdad deseas desvincular a este empleado del servicio y liberar su agenda?"
+          nombreElemento={`${getEmpleadoInfo(asignacionEliminar.empleado_documento).nombre} · ${getServicioInfo(asignacionEliminar.servicio_codigo).nombre}`}
+          textoConfirmar="Sí, desvincular"
+          onCancel={() => setAsignacionEliminar(null)}
+          onConfirm={() => {
+            handleDelete(asignacionEliminar)
+            setAsignacionEliminar(null)
+          }}
+        />
       )}
     </section>
   )
