@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
-const control = `w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-[15px] text-[#3D2C33] ${focus}`
+const control = `w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3.5 py-2.5 text-[15px] text-[#3D2C33] ${focus}`
 
 export const CategoriaProveedorEdit = ({
   categoria,
@@ -29,7 +29,6 @@ export const CategoriaProveedorEdit = ({
     } else if (nombreLimpio.length < 3) {
       nuevosErrores.nombre = 'El nombre debe tener al menos 3 caracteres.'
     } else {
-      // CA-COM-28: Validar que no genere duplicidad con otra categoría distinta
       const duplicado = categoriasExistentes.some(
         (c) =>
           c.id !== categoria.id &&
@@ -44,7 +43,6 @@ export const CategoriaProveedorEdit = ({
       nuevosErrores.descripcion = 'La descripción es obligatoria.'
     }
 
-    // CA-COM-29: Impedir inactivar si tiene proveedores activos sin confirmación previa
     if (requiereConfirmacionInactivar && !confirmadoInactivar) {
       nuevosErrores.estado = `Esta categoría tiene ${categoria.proveedoresActivos} proveedor(es) activo(s). Marca la confirmación para inactivarla.`
     }
@@ -66,28 +64,71 @@ export const CategoriaProveedorEdit = ({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 p-1 text-[15px] text-[#3D2C33]" noValidate>
-      <div className="space-y-1">
-        <label htmlFor="edit-cat-prov-nombre" className="block text-sm font-semibold">
-          Nombre <span className="text-[#B3261E]">*</span>
-        </label>
-        <input
-          id="edit-cat-prov-nombre"
-          type="text"
-          value={nombre}
-          onChange={(e) => {
-            setNombre(e.target.value)
-            if (errores.nombre) setErrores((prev) => ({ ...prev, nombre: '' }))
-          }}
-          className={control}
-        />
-        {errores.nombre && (
-          <p className="text-xs font-medium text-[#B3261E]">{errores.nombre}</p>
-        )}
+    <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5 text-[15px] text-[#3D2C33]" noValidate>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor="edit-cat-prov-nombre" className="block text-sm font-semibold text-[#3D2C33]">
+            Nombre <span className="text-[#B3261E]">*</span>
+          </label>
+          <input
+            id="edit-cat-prov-nombre"
+            type="text"
+            value={nombre}
+            onChange={(e) => {
+              setNombre(e.target.value)
+              if (errores.nombre) setErrores((prev) => ({ ...prev, nombre: '' }))
+            }}
+            className={control}
+          />
+          {errores.nombre && (
+            <p className="text-xs font-medium text-[#B3261E]">{errores.nombre}</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="edit-cat-prov-estado" className="block text-sm font-semibold text-[#3D2C33]">
+            Estado
+          </label>
+          <select
+            id="edit-cat-prov-estado"
+            value={estado}
+            onChange={(e) => {
+              setEstado(e.target.value)
+              setConfirmadoInactivar(false)
+              if (errores.estado) setErrores((prev) => ({ ...prev, estado: '' }))
+            }}
+            className={control}
+          >
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor="edit-cat-prov-descripcion" className="block text-sm font-semibold">
+      {requiereConfirmacionInactivar && (
+        <label className="flex items-start gap-2.5 rounded-xl border border-[#F5C2C7] bg-[#FDF2F4] p-3 text-xs text-[#842029]">
+          <input
+            type="checkbox"
+            checked={confirmadoInactivar}
+            onChange={(e) => {
+              setConfirmadoInactivar(e.target.checked)
+              if (errores.estado) setErrores((prev) => ({ ...prev, estado: '' }))
+            }}
+            className="mt-0.5 accent-[#B83A6E]"
+          />
+          <span>
+            Confirmo que deseo inactivar esta categoría aunque tenga{' '}
+            <strong>{categoria.proveedoresActivos}</strong> proveedor(es) activo(s) asociado(s).
+          </span>
+        </label>
+      )}
+
+      {errores.estado && (
+        <p className="text-xs font-medium text-[#B3261E]">{errores.estado}</p>
+      )}
+
+      <div className="space-y-1.5">
+        <label htmlFor="edit-cat-prov-descripcion" className="block text-sm font-semibold text-[#3D2C33]">
           Descripción <span className="text-[#B3261E]">*</span>
         </label>
         <textarea
@@ -105,58 +146,17 @@ export const CategoriaProveedorEdit = ({
         )}
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor="edit-cat-prov-estado" className="block text-sm font-semibold">
-          Estado
-        </label>
-        <select
-          id="edit-cat-prov-estado"
-          value={estado}
-          onChange={(e) => {
-            setEstado(e.target.value)
-            setConfirmadoInactivar(false)
-            if (errores.estado) setErrores((prev) => ({ ...prev, estado: '' }))
-          }}
-          className={control}
-        >
-          <option value="Activo">Activo</option>
-          <option value="Inactivo">Inactivo</option>
-        </select>
-
-        {requiereConfirmacionInactivar && (
-          <label className="mt-2 flex items-start gap-2 rounded-lg border border-[#F5C2C7] bg-[#FDF2F4] p-2.5 text-xs text-[#842029]">
-            <input
-              type="checkbox"
-              checked={confirmadoInactivar}
-              onChange={(e) => {
-                setConfirmadoInactivar(e.target.checked)
-                if (errores.estado) setErrores((prev) => ({ ...prev, estado: '' }))
-              }}
-              className="mt-0.5 accent-[#B83A6E]"
-            />
-            <span>
-              Confirmo que deseo inactivar esta categoría aunque tenga{' '}
-              <strong>{categoria.proveedoresActivos}</strong> proveedor(es) activo(s) asociado(s).
-            </span>
-          </label>
-        )}
-
-        {errores.estado && (
-          <p className="text-xs font-medium text-[#B3261E]">{errores.estado}</p>
-        )}
-      </div>
-
-      <div className="flex justify-end gap-3 pt-2">
+      <div className="flex justify-end gap-3 border-t border-[#F4D4E0] pt-4">
         <button
           type="button"
           onClick={onCancel}
-          className={`rounded-[10px] border border-[#D9BCC8] bg-white px-4 py-2.5 text-sm font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] ${focus}`}
+          className={`rounded-[10px] border border-[#F4D4E0] bg-white px-5 py-2.5 text-sm font-semibold text-[#3D2C33] hover:bg-[#FDF6F8] ${focus}`}
         >
           Cancelar
         </button>
         <button
           type="submit"
-          className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+          className={`rounded-[10px] bg-[#B83A6E] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
         >
           Guardar cambios
         </button>

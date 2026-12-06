@@ -3,9 +3,10 @@ import Modal from '../../../routers/utils/modal'
 import { PedidoForm } from './pedidosForm'
 import { PedidosDetailModal } from './pedidosDetailModal'
 import { PedidoEdit } from './pedidosEditModal'
+import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal'
 
 // Datos de ejemplo: solo para que el diseño se vea con información
-const pedidos = [
+const pedidosIniciales = [
   { id: 1, fecha: '05/11/2026', cliente: 'Sebastián Muñoz Osorio', vendedor: 'Andrés Ríos Londoño', total: '$ 230.860', estado: 'Pendiente' },
   { id: 2, fecha: '07/11/2026', cliente: 'Daniela Cárdenas Mejía', vendedor: 'Marcela Torres Salazar', total: '$ 214.200', estado: 'Confirmado' },
   { id: 3, fecha: '10/11/2026', cliente: 'Juliana Vélez Pineda', vendedor: 'Andrés Ríos Londoño', total: '$ 271.320', estado: 'Venta' },
@@ -44,18 +45,24 @@ const Estado = ({ estado }) => (
   </span>
 )
 
-// Acciones: ver, editar y anular. size cambia entre escritorio y celular
-const Acciones = ({ size = 'h-9 w-9', onView, onEdit }) => (
+// Acciones: ver, editar y eliminar. size cambia entre escritorio y celular
+const Acciones = ({ size = 'h-9 w-9', onView, onEdit, onDelete }) => (
   <div className="flex gap-2">
     <button type="button" onClick={onView} title="Ver detalle" aria-label="Ver detalle" className={`${iconBtn} ${size}`}><IconEye /></button>
     <button type="button" onClick={onEdit} title="Editar" aria-label="Editar" className={`${iconBtn} ${size}`}><IconEdit /></button>
-    <button type="button" title="Anular" aria-label="Anular" className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
+    <button type="button" onClick={onDelete} title="Eliminar" aria-label="Eliminar" className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
   </div>
 )
 
 export const Pedidos = () => {
+  const [listaPedidos, setListaPedidos] = useState(pedidosIniciales)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
+  const [pedidoEliminar, setPedidoEliminar] = useState(null)
+
+  const handleDelete = (id) => {
+    setListaPedidos((prev) => prev.filter((pedido) => pedido.id !== id))
+  }
 
   return (
     <section className="space-y-6 text-[15px] text-[#3D2C33]">
@@ -104,7 +111,7 @@ export const Pedidos = () => {
               </tr>
             </thead>
             <tbody>
-              {pedidos.map((p) => (
+              {listaPedidos.map((p) => (
                 <tr key={p.id} className="hover:bg-[#FDF6F8]">
                   <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{p.id}</code></td>
                   <td className={celda}>{p.fecha}</td>
@@ -112,7 +119,13 @@ export const Pedidos = () => {
                   <td className={celda}>{p.vendedor}</td>
                   <td className={`${celda} text-right font-semibold tabular-nums`}>{p.total}</td>
                   <td className={celda}><Estado estado={p.estado} /></td>
-                  <td className={celda}><Acciones onView={() => setActiveModal('detail')} onEdit={() => setActiveModal('edit')} /></td>
+                  <td className={celda}>
+                    <Acciones
+                      onView={() => setActiveModal('detail')}
+                      onEdit={() => setActiveModal('edit')}
+                      onDelete={() => setPedidoEliminar(p)}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -121,7 +134,7 @@ export const Pedidos = () => {
 
         {/* Tarjetas (celular) */}
         <div className="space-y-3 p-3 md:hidden">
-          {pedidos.map((p) => (
+          {listaPedidos.map((p) => (
             <article key={p.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
               <header className="mb-2 flex items-center justify-between gap-2 font-bold">
                 <span>Pedido N.º {p.id}</span>
@@ -133,14 +146,21 @@ export const Pedidos = () => {
                 <dt className="text-[#6B5A64]">Vendedor</dt><dd className="text-right">{p.vendedor}</dd>
                 <dt className="text-[#6B5A64]">Total</dt><dd className="text-right font-semibold tabular-nums">{p.total}</dd>
               </dl>
-              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => setActiveModal('detail')} onEdit={() => setActiveModal('edit')} /></div>
+              <div className="flex justify-end">
+                <Acciones
+                  size="h-11 w-11"
+                  onView={() => setActiveModal('detail')}
+                  onEdit={() => setActiveModal('edit')}
+                  onDelete={() => setPedidoEliminar(p)}
+                />
+              </div>
             </article>
           ))}
         </div>
 
         {/* Paginación */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
-          <span>Mostrando 1 a 5 de 32 pedidos</span>
+          <span>Mostrando 1 a {listaPedidos.length} de 32 pedidos</span>
           <div className="flex gap-1">
             <button type="button" disabled aria-label="Página anterior" className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold opacity-45 ${focus}`}>‹</button>
             <button type="button" aria-current="page" className={`h-9 min-w-9 rounded-[10px] border border-[#B83A6E] bg-[#B83A6E] font-semibold text-white ${focus}`}>1</button>
@@ -164,6 +184,19 @@ export const Pedidos = () => {
         <Modal title="Editar pedido" onClose={() => setActiveModal(null)}>
           <PedidoEdit onCancel={() => setActiveModal(null)} onSaved={() => setActiveModal(null)} />
         </Modal>
+      )}
+
+      {pedidoEliminar && (
+        <ConfirmDeleteModal
+          titulo="Eliminar pedido"
+          mensaje="¿De verdad deseas eliminar este pedido?"
+          nombreElemento={`Pedido #${pedidoEliminar.id} - ${pedidoEliminar.cliente} (${pedidoEliminar.total})`}
+          onCancel={() => setPedidoEliminar(null)}
+          onConfirm={() => {
+            handleDelete(pedidoEliminar.id)
+            setPedidoEliminar(null)
+          }}
+        />
       )}
     </section>
   )
