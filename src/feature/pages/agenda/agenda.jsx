@@ -10,6 +10,17 @@ const citas = [
   { id: 5, fecha: '04/11/2026', horaInicio: '16:00', horaFin: '17:00', cliente: 'Luis Herrera', servicio: 'Tratamiento Capilar', profesional: 'Camilo Herrera', cabina: 'Cabina 4', estadoCita: 'Pendiente', observaciones: '' },
 ]
 
+const parseFecha = (fecha) => {
+  const [dia, mes, anio] = fecha.split('/').map(Number)
+  return new Date(anio, mes - 1, dia)
+}
+
+const formatoFecha = (fecha) => {
+  const dia = String(fecha.getDate()).padStart(2, '0')
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0')
+  return `${dia}/${mes}/${fecha.getFullYear()}`
+}
+
 const camposCita = {
   fecha: 'Fecha',
   horaInicio: 'Hora inicio',
@@ -29,42 +40,30 @@ const Svg = ({ children, className = 'h-5 w-5' }) => (
   </svg>
 )
 const IconPlus   = () => <Svg><path d="M12 5v14M5 12h14" /></Svg>
-const IconEye    = () => <Svg><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>
-const IconEdit   = () => <Svg><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></Svg>
-const IconTrash  = () => <Svg><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></Svg>
+const IconEdit   = () => <Svg className="h-3.5 w-3.5"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></Svg>
+const IconTrash  = () => <Svg className="h-3.5 w-3.5"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></Svg>
 const IconSearch = () => <Svg><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></Svg>
-
-// Estados de la cita
-const estados = {
-  Confirmada: { clase: 'bg-[#E3F3EA] text-[#1F5A43]', icono: <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></Svg> },
-  Pendiente:  { clase: 'bg-[#FDF1D3] text-[#7A4B00]', icono: <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg> },
-  Cancelada:  { clase: 'bg-[#FCE4E7] text-[#8E1F2B]', icono: <Svg className="h-3.5 w-3.5"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Svg> },
-}
 
 const focus   = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
 const control = `rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-[15px] text-[#3D2C33] ${focus}`
-const iconBtn = `grid place-items-center rounded-[10px] border border-[#F4D4E0] bg-white text-[#B83A6E] hover:bg-[#F4D4E0] ${focus}`
-const celda   = 'whitespace-nowrap border-b border-[#F4D4E0] px-4 py-3'
-
-const Estado = ({ estado }) => (
-  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${estados[estado].clase}`}>
-    {estados[estado].icono} {estado}
-  </span>
-)
-
-const Acciones = ({ size = 'h-9 w-9', onView, onEdit, onDelete }) => (
-  <div className="flex gap-2">
-    <button type="button" title="Ver detalle" aria-label="Ver detalle" onClick={onView} className={`${iconBtn} ${size}`}><IconEye /></button>
-    <button type="button" title="Editar"      aria-label="Editar"      onClick={onEdit} className={`${iconBtn} ${size}`}><IconEdit /></button>
-    <button type="button" title="Cancelar"    aria-label="Cancelar"    onClick={onDelete} className={`${iconBtn} ${size} !text-[#B3261E]`}><IconTrash /></button>
-  </div>
-)
+const eventoClase = {
+  Confirmada: 'border-l-[#4B9B72] bg-[#E3F3EA]',
+  Pendiente: 'border-l-[#D89A25] bg-[#FDF1D3]',
+  Cancelada: 'border-l-[#D45B68] bg-[#FCE4E7]',
+}
 
 export const Agenda = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [registros, setRegistros] = useState(citas)
   const [actionModal, setActionModal] = useState(null)
   const [formData, setFormData] = useState(null)
+  const [mesVisible, setMesVisible] = useState(() => {
+    const primeraCita = parseFecha(citas[0].fecha)
+    return new Date(primeraCita.getFullYear(), primeraCita.getMonth(), 1)
+  })
+  const [fechaHoy] = useState(() => formatoFecha(new Date()))
+  const [busqueda, setBusqueda] = useState('')
+  const [estadoFiltro, setEstadoFiltro] = useState('')
 
   const openAction = (mode, cita) => {
     setActionModal({ mode, item: cita })
@@ -88,108 +87,144 @@ export const Agenda = () => {
     closeAction()
   }
 
+  const primerDia = new Date(mesVisible.getFullYear(), mesVisible.getMonth(), 1)
+  const desplazamiento = (primerDia.getDay() + 6) % 7
+  const diasEnMes = new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 0).getDate()
+  const cantidadCeldas = Math.ceil((desplazamiento + diasEnMes) / 7) * 7
+  const diasCalendario = Array.from({ length: cantidadCeldas }, (_, indice) => (
+    new Date(mesVisible.getFullYear(), mesVisible.getMonth(), indice - desplazamiento + 1)
+  ))
+  const citasFiltradas = registros.filter((cita) => {
+    const coincideEstado = !estadoFiltro || cita.estadoCita === estadoFiltro
+    const texto = `${cita.cliente} ${cita.servicio} ${cita.profesional}`.toLocaleLowerCase()
+    return coincideEstado && texto.includes(busqueda.trim().toLocaleLowerCase())
+  })
+  const nombreMes = mesVisible.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
+
   return (
-<section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">      {/* Encabezado */}
+    <section className="mx-auto max-w-[1800px] space-y-6 px-4 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
       <header>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Agenda</h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
-          Gestiona las citas del spa. Registra fecha, horario, cliente, servicio, profesional y estado de cada cita.
+          Organiza las citas del spa por día y consulta de un vistazo sus horarios y estados.
         </p>
       </header>
 
       <div className="rounded-xl border border-[#F4D4E0] bg-white">
-        {/* Barra de herramientas */}
-        <div className="flex flex-wrap gap-3 border-b border-[#F4D4E0] p-4">
-          <div className="relative min-w-[200px] flex-1">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B5A64]"><IconSearch /></span>
-            <input type="search" placeholder="Buscar por cliente, servicio o profesional" aria-label="Buscar por cliente, servicio o profesional" className={`w-full pl-10 ${control}`} />
+        <div className="flex flex-col gap-4 border-b border-[#F4D4E0] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Mes anterior"
+                onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth() - 1, 1))}
+                className={`grid h-10 w-10 place-items-center rounded-[10px] border border-[#F4D4E0] text-xl text-[#B83A6E] hover:bg-[#FDF6F8] ${focus}`}
+              >
+                ‹
+              </button>
+              <h2 aria-live="polite" className="min-w-[155px] text-center text-lg font-bold capitalize md:min-w-[210px] md:text-xl">
+                {nombreMes}
+              </h2>
+              <button
+                type="button"
+                aria-label="Mes siguiente"
+                onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 1))}
+                className={`grid h-10 w-10 place-items-center rounded-[10px] border border-[#F4D4E0] text-xl text-[#B83A6E] hover:bg-[#FDF6F8] ${focus}`}
+              >
+                ›
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const fechaActual = new Date()
+                  setMesVisible(new Date(fechaActual.getFullYear(), fechaActual.getMonth(), 1))
+                }}
+                className={`rounded-[10px] border border-[#F4D4E0] px-3 py-2 text-sm font-semibold text-[#6B5A64] hover:bg-[#FDF6F8] ${focus}`}
+              >
+                Hoy
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className={`inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+            >
+              <IconPlus /> Crear cita
+            </button>
           </div>
-          <select aria-label="Filtrar por estado" className={control}>
-            <option>Estado: Todos</option>
-            <option>Confirmada</option>
-            <option>Pendiente</option>
-            <option>Cancelada</option>
-          </select>
-          <input type="date" aria-label="Desde" className={control} />
-          <input type="date" aria-label="Hasta" className={control} />
-          <button
-            type="button"
-            onClick={() => setIsCreateModalOpen(true)}
-            className={`inline-flex items-center gap-2 rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
-          >
-            <IconPlus /> Crear cita
-          </button>
+          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_200px]">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B5A64]"><IconSearch /></span>
+              <input
+                type="search"
+                value={busqueda}
+                onChange={(event) => setBusqueda(event.target.value)}
+                placeholder="Buscar cliente, servicio o profesional"
+                aria-label="Buscar cliente, servicio o profesional"
+                className={`w-full pl-10 ${control}`}
+              />
+            </div>
+            <select aria-label="Filtrar por estado" value={estadoFiltro} onChange={(event) => setEstadoFiltro(event.target.value)} className={control}>
+              <option value="">Todos los estados</option>
+              <option>Confirmada</option>
+              <option>Pendiente</option>
+              <option>Cancelada</option>
+            </select>
+          </div>
         </div>
 
-        {/* Tabla (pantallas medianas y grandes) */}
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="text-[13px] font-semibold text-[#6B5A64]">
-                <th className="border-b border-[#F4D4E0] px-4 py-3">N.º</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Fecha</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Hora inicio</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Hora fin</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Cliente</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Servicio</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Profesional</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Cabina</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Estado de la cita</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Observaciones</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {registros.map((c) => (
-                <tr key={c.id} className="hover:bg-[#FDF6F8]">
-                  <td className={celda}><code className="rounded-md bg-[#F4D4E0] px-1.5 py-0.5 font-mono text-[13px]">{c.id}</code></td>
-                  <td className={celda}>{c.fecha}</td>
-                  <td className={celda}>{c.horaInicio}</td>
-                  <td className={celda}>{c.horaFin}</td>
-                  <td className={`${celda} font-semibold`}>{c.cliente}</td>
-                  <td className={celda}>{c.servicio}</td>
-                  <td className={celda}>{c.profesional}</td>
-                  <td className={celda}>{c.cabina}</td>
-                  <td className={celda}><Estado estado={c.estadoCita} /></td>
-                  <td className={`${celda} max-w-[180px] truncate text-[#6B5A64]`}>{c.observaciones || '—'}</td>
-                  <td className={celda}><Acciones onView={() => openAction('detail', c)} onEdit={() => openAction('edit', c)} onDelete={() => openAction('cancel', c)} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Tarjetas (celular) */}
-        <div className="space-y-3 p-3 md:hidden">
-          {registros.map((c) => (
-            <article key={c.id} className="rounded-xl border border-[#F4D4E0] bg-white p-3.5">
-              <header className="mb-2 flex items-center justify-between gap-2 font-bold">
-                <span>Cita N.º {c.id}</span>
-                <Estado estado={c.estadoCita} />
-              </header>
-              <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                <dt className="text-[#6B5A64]">Fecha</dt><dd className="text-right">{c.fecha}</dd>
-                <dt className="text-[#6B5A64]">Horario</dt><dd className="text-right">{c.horaInicio} – {c.horaFin}</dd>
-                <dt className="text-[#6B5A64]">Cliente</dt><dd className="text-right font-semibold">{c.cliente}</dd>
-                <dt className="text-[#6B5A64]">Servicio</dt><dd className="text-right">{c.servicio}</dd>
-                <dt className="text-[#6B5A64]">Profesional</dt><dd className="text-right">{c.profesional}</dd>
-                <dt className="text-[#6B5A64]">Cabina</dt><dd className="text-right">{c.cabina}</dd>
-                {c.observaciones && <><dt className="text-[#6B5A64]">Observaciones</dt><dd className="text-right text-[#6B5A64]">{c.observaciones}</dd></>}
-              </dl>
-              <div className="flex justify-end"><Acciones size="h-11 w-11" onView={() => openAction('detail', c)} onEdit={() => openAction('edit', c)} onDelete={() => openAction('cancel', c)} /></div>
-            </article>
+        <div className="grid grid-cols-7 border-b border-[#F4D4E0] bg-[#FDF6F8] text-center text-[11px] font-semibold uppercase tracking-wide text-[#6B5A64] sm:text-sm">
+          {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dia) => (
+            <div key={dia} className="px-1 py-3 sm:px-2">{dia}</div>
           ))}
         </div>
-
-        {/* Paginación */}
+        <div role="grid" aria-label={`Calendario de ${nombreMes}`} className="grid grid-cols-7">
+          {diasCalendario.map((dia) => {
+            const fecha = formatoFecha(dia)
+            const delMesActual = dia.getMonth() === mesVisible.getMonth()
+            const citasDelDia = citasFiltradas.filter((cita) => cita.fecha === fecha)
+            return (
+              <div
+                role="gridcell"
+                key={fecha}
+                aria-label={`${dia.getDate()} de ${dia.toLocaleDateString('es-CO', { month: 'long' })}${citasDelDia.length ? `, ${citasDelDia.length} citas` : ''}`}
+                className={`min-h-[105px] border-b border-r border-[#F4D4E0] p-1.5 sm:min-h-[150px] sm:p-2 ${delMesActual ? 'bg-white' : 'bg-[#FCFAFB] text-[#B9AEB3]'}`}
+              >
+                <div className={`mb-1.5 grid h-7 w-7 place-items-center rounded-full text-xs font-semibold sm:mb-2 sm:h-8 sm:w-8 sm:text-sm ${fecha === fechaHoy ? 'bg-[#B83A6E] text-white' : ''}`}>
+                  {dia.getDate()}
+                </div>
+                <div className="space-y-1">
+                  {citasDelDia.map((cita) => (
+                    <article key={cita.id} className={`rounded-md border-l-[3px] px-1.5 py-1 text-[10px] leading-tight text-[#3D2C33] sm:px-2 sm:py-1.5 sm:text-xs ${eventoClase[cita.estadoCita]}`}>
+                      <button
+                        type="button"
+                        onClick={() => openAction('detail', cita)}
+                        className={`block w-full truncate text-left font-bold ${focus}`}
+                        aria-label={`Ver cita de ${cita.cliente}, ${cita.horaInicio}`}
+                      >
+                        {cita.horaInicio} {cita.cliente}
+                      </button>
+                      <p className="hidden truncate text-[#6B5A64] sm:block">{cita.servicio}</p>
+                      <div className="mt-1 flex justify-end gap-1">
+                        <button type="button" title="Editar cita" aria-label={`Editar cita de ${cita.cliente}`} onClick={() => openAction('edit', cita)} className={`rounded p-0.5 text-[#6B4FA8] hover:bg-white/70 ${focus}`}><IconEdit /></button>
+                        <button type="button" title="Cancelar cita" aria-label={`Cancelar cita de ${cita.cliente}`} onClick={() => openAction('cancel', cita)} className={`rounded p-0.5 text-[#B3261E] hover:bg-white/70 ${focus}`}><IconTrash /></button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
-          <span>Mostrando 1 a 5 de 24 citas</span>
-          <div className="flex gap-1">
-            <button type="button" disabled aria-label="Página anterior" className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold opacity-45 ${focus}`}>‹</button>
-            <button type="button" aria-current="page" className={`h-9 min-w-9 rounded-[10px] border border-[#B83A6E] bg-[#B83A6E] font-semibold text-white ${focus}`}>1</button>
-            <button type="button" className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] ${focus}`}>2</button>
-            <button type="button" className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] ${focus}`}>3</button>
-            <button type="button" aria-label="Página siguiente" className={`h-9 min-w-9 rounded-[10px] border border-[#F4D4E0] bg-white font-semibold text-[#3D2C33] hover:bg-[#F4D4E0] ${focus}`}>›</button>
+          <span>{citasFiltradas.filter((cita) => parseFecha(cita.fecha).getMonth() === mesVisible.getMonth() && parseFecha(cita.fecha).getFullYear() === mesVisible.getFullYear()).length} citas en este mes</span>
+          <div className="flex flex-wrap gap-3">
+            {Object.entries(eventoClase).map(([estado, clase]) => (
+              <span key={estado} className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className={`h-3 w-3 rounded-sm border-l-[3px] ${clase}`} />
+                {estado}
+              </span>
+            ))}
           </div>
         </div>
       </div>
