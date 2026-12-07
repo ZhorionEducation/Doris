@@ -57,7 +57,7 @@ const Estado = ({ activo }) => (
   </span>
 )
 
-export const InsumosServicios = () => {
+export const InsumosCitas = () => {
   const [insumos, setInsumos] = useState(insumosIniciales)
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todos')
@@ -380,4 +380,4 @@ export const InsumosServicios = () => {
   )
 }
 
-export default InsumosServicios
+export default InsumosCitas
