@@ -19,11 +19,11 @@ import { GestionProveedores } from '../feature/pages/gestion-proveedores/gestion
 import { CategoriasProductos } from '../feature/pages/categoriasProductos/categoriasProductos'
 import { Roles } from '../feature/pages/roles/roles'
 import { GestionServicios } from '../feature/pages/gestionServicios/gestionServicios'
-import { InsumosServicios } from '../feature/pages/insumosServicios/insumosServicios'
+import { InsumosCitas } from '../feature/pages/insumosServicios/insumosServicios'
 import { CategoriaProveedores } from '../feature/pages/proveedores/proveedores'
 import { GestionProductos } from '../feature/pages/gestion-productos/gestionProductos'
 import { AsignacionEmpleados } from '../feature/pages/asignacion-empleados/asignacionEmpleados'
-import { FichaTecnica } from '../feature/pages/ficha-tecnica/fichaTecnica'
+
 import { Indicadores } from '../feature/pages/medicionDesempeno/indicadores'
 
 export const RouterApp = () => {
@@ -48,11 +48,10 @@ export const RouterApp = () => {
         <Route path="/categorias-productos" element={<CategoriasProductos />} />
         <Route path="/roles" element={<Roles />} />
         <Route path="/gestion-servicios" element={<GestionServicios />} />
-        <Route path="/insumos-servicios" element={<InsumosServicios />} />
+        <Route path="/insumos-citas" element={<InsumosCitas/>} />
         <Route path="/categoria-proveedores" element={<CategoriaProveedores/>} />
         <Route path="/productos" element={<GestionProductos/>} />
         <Route path="/asignacion-empleados" element={<AsignacionEmpleados/>} />
-        <Route path="/ficha-tecnica" element={<FichaTecnica/>} />
         <Route path="/indicadores" element={<Indicadores/>} />
       </Route>
     </Routes>

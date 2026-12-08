@@ -44,7 +44,7 @@ const Estado = ({ activo }) => (
   </span>
 )
 
-export const InsumosServicios = () => {
+export const InsumosCitas = () => {
   const [registros, setRegistros] = useState(() => {
     const registrosGuardados = localStorage.getItem(CLAVE_ALMACENAMIENTO)
     return registrosGuardados ? JSON.parse(registrosGuardados) : []
@@ -408,4 +408,4 @@ export const InsumosServicios = () => {
   )
 }
 
-export default InsumosServicios
+export default InsumosCitas
