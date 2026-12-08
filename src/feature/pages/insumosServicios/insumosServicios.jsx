@@ -23,6 +23,69 @@ const productosDisponibles = [
   { id: 7, nombre: 'Cera depilatoria 500 g' },
 ]
 
+const registrosIniciales = [
+  {
+    id: 1,
+    citaId: 1,
+    cita: citasDisponibles[0],
+    productos: [
+      {
+        productoId: 1,
+        nombre: 'Crema hidratante facial 250 ml',
+        cantidad: 5,
+      },
+      {
+        productoId: 3,
+        nombre: 'Mascarilla de arcilla 1 kg',
+        cantidad: 2,
+      },
+    ],
+    fichaTecnica:
+      'Realizar limpieza facial. Aplicar crema hidratante y mascarilla según el protocolo.',
+    activo: true,
+  },
+  {
+    id: 2,
+    citaId: 2,
+    cita: citasDisponibles[1],
+    productos: [
+      {
+        productoId: 2,
+        nombre: 'Aceite de almendras 500 ml',
+        cantidad: 20,
+      },
+      {
+        productoId: 4,
+        nombre: 'Toallas desechables x50',
+        cantidad: 1,
+      },
+    ],
+    fichaTecnica:
+      'Utilizar aceite de almendras durante el masaje y preparar una toalla limpia.',
+    activo: true,
+  },
+  {
+    id: 3,
+    citaId: 3,
+    cita: citasDisponibles[2],
+    productos: [
+      {
+        productoId: 4,
+        nombre: 'Toallas desechables x50',
+        cantidad: 1,
+      },
+      {
+        productoId: 6,
+        nombre: 'Guantes de nitrilo caja x100',
+        cantidad: 1,
+      },
+    ],
+    fichaTecnica:
+      'Preparar los materiales desechables y utilizar guantes limpios durante el procedimiento.',
+    activo: true,
+  },
+]
+
 const elementosPorPagina = 4
 const CLAVE_ALMACENAMIENTO = 'doris-insumos-agenda'
 
@@ -47,7 +110,33 @@ const Estado = ({ activo }) => (
 export const InsumosCitas = () => {
   const [registros, setRegistros] = useState(() => {
     const registrosGuardados = localStorage.getItem(CLAVE_ALMACENAMIENTO)
-    return registrosGuardados ? JSON.parse(registrosGuardados) : []
+
+    if (!registrosGuardados) {
+      return registrosIniciales
+    }
+
+    const datosGuardados = JSON.parse(registrosGuardados)
+
+    if (!Array.isArray(datosGuardados) || datosGuardados.length === 0) {
+      return registrosIniciales
+    }
+
+    const citasGuardadas = new Set(
+      datosGuardados.map((registro) => registro.citaId)
+    )
+    const registrosDeEjemploFaltantes = registrosIniciales.filter(
+      (registro) => !citasGuardadas.has(registro.citaId)
+    )
+    const siguienteId =
+      Math.max(0, ...datosGuardados.map((registro) => Number(registro.id) || 0)) + 1
+
+    return [
+      ...datosGuardados,
+      ...registrosDeEjemploFaltantes.map((registro, indice) => ({
+        ...registro,
+        id: siguienteId + indice,
+      })),
+    ]
   })
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todos')
