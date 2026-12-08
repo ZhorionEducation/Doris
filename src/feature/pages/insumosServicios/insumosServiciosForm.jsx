@@ -6,41 +6,97 @@ const focus =
 const control =
   `min-h-11 w-full rounded-[10px] border-[1.5px] border-[#D9BCC8] bg-white px-3 py-2.5 text-base text-[#3D2C33] ${focus}`
 
+const productoVacio = () => ({ productoId: '', cantidad: '' })
+
 const InsumosServiciosForm = ({
-  serviciosDisponibles,
+  citasDisponibles,
   productosDisponibles,
+  registroInicial,
   onCancel,
   onSaved,
 }) => {
-  const [servicioCodigo, setServicioCodigo] = useState('')
-  const [productoId, setProductoId] = useState('')
-  const [cantidad, setCantidad] = useState('')
-  const [observaciones, setObservaciones] = useState('')
-  const [activo, setActivo] = useState(true)
+  const [citaId, setCitaId] = useState(
+    registroInicial ? String(registroInicial.citaId) : ''
+  )
+  const [productos, setProductos] = useState(() =>
+    registroInicial
+      ? registroInicial.productos.map((producto) => ({
+          productoId: String(producto.productoId),
+          cantidad: String(producto.cantidad),
+        }))
+      : [productoVacio()]
+  )
+  const [fichaTecnica, setFichaTecnica] = useState(
+    registroInicial?.fichaTecnica ?? ''
+  )
+  const [activo, setActivo] = useState(registroInicial?.activo ?? true)
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+
+  const actualizarProducto = (indice, campo, valor) => {
+    setProductos((actuales) =>
+      actuales.map((producto, index) =>
+        index === indice ? { ...producto, [campo]: valor } : producto
+      )
+    )
+    setError('')
+  }
+
+  const agregarProducto = () => {
+    setProductos((actuales) => [...actuales, productoVacio()])
+  }
+
+  const quitarProducto = (indice) => {
+    setProductos((actuales) =>
+      actuales.filter((_, index) => index !== indice)
+    )
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    const cantidadNumero = Number(cantidad)
+    const citaSeleccionada = citasDisponibles.find(
+      (cita) => cita.id === Number(citaId)
+    )
 
-    if (!servicioCodigo) {
-      setError('Selecciona un servicio.')
+    if (!citaSeleccionada) {
+      setError('Selecciona una cita.')
       return
     }
 
-    if (!Number.isInteger(Number(productoId))) {
-      setError('Selecciona un producto.')
+    const productosValidos = productos.map((producto) => {
+      const cantidadNumero = Number(producto.cantidad)
+      const productoSeleccionado = productosDisponibles.find(
+        (opcion) => opcion.id === Number(producto.productoId)
+      )
+
+      return {
+        productoId: Number(producto.productoId),
+        nombre: productoSeleccionado?.nombre,
+        cantidad: cantidadNumero,
+      }
+    })
+
+    if (productosValidos.some((producto) => !producto.nombre)) {
+      setError('Selecciona un producto para cada fila.')
       return
     }
 
-    if (
-      !Number.isFinite(cantidadNumero) ||
-      cantidadNumero <= 0 ||
-      cantidadNumero > 99999999.99
-    ) {
-      setError('La cantidad debe estar entre 0.01 y 99999999.99.')
+    const idsProductos = productosValidos.map((producto) => producto.productoId)
+    if (new Set(idsProductos).size !== idsProductos.length) {
+      setError('No puedes agregar el mismo producto más de una vez.')
+      return
+    }
+
+    const cantidadesValidas = productosValidos.every(
+      ({ cantidad }) =>
+        Number.isFinite(cantidad) &&
+        cantidad > 0 &&
+        cantidad <= 99999999.99
+    )
+
+    if (!cantidadesValidas) {
+      setError('Cada cantidad debe estar entre 0.01 y 99999999.99.')
       return
     }
 
@@ -49,22 +105,15 @@ const InsumosServiciosForm = ({
 
     try {
       await onSaved({
-        servicioCodigo,
-        servicio:
-          serviciosDisponibles.find(
-            (servicio) => servicio.codigo === servicioCodigo
-          )?.nombre,
-        productoId: Number(productoId),
-        insumo:
-          productosDisponibles.find(
-            (producto) => producto.id === Number(productoId)
-          )?.nombre,
-        cantidad: cantidadNumero,
-        observaciones: observaciones.trim(),
+        ...(registroInicial ? { id: registroInicial.id } : {}),
+        citaId: citaSeleccionada.id,
+        cita: citaSeleccionada,
+        productos: productosValidos,
+        fichaTecnica: fichaTecnica.trim(),
         activo,
       })
-    } catch (apiError) {
-      setError(apiError.message || 'No se pudo guardar la asignación.')
+    } catch (saveError) {
+      setError(saveError.message || 'No se pudo guardar la asignación.')
     } finally {
       setGuardando(false)
     }
@@ -76,71 +125,129 @@ const InsumosServiciosForm = ({
       className="text-[15px] text-[#3D2C33]"
       aria-busy={guardando}
     >
-      <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
+      <div className="space-y-4 p-4 md:p-6">
         <div>
           <label
-            htmlFor="insumo-servicio"
+            htmlFor="insumo-cita"
             className="mb-1 block text-sm font-semibold"
           >
-            Servicio *
+            Cita *
           </label>
           <select
-            id="insumo-servicio"
-            value={servicioCodigo}
-            onChange={(event) => setServicioCodigo(event.target.value)}
+            id="insumo-cita"
+            value={citaId}
+            onChange={(event) => {
+              setCitaId(event.target.value)
+              setError('')
+            }}
             required
             disabled={guardando}
             className={control}
           >
-            <option value="">Selecciona un servicio</option>
-            {serviciosDisponibles.map((servicio) => (
-              <option key={servicio.codigo} value={servicio.codigo}>
-                {servicio.nombre}
+            <option value="">Selecciona una cita</option>
+            {citasDisponibles.map((cita) => (
+              <option key={cita.id} value={cita.id}>
+                {cita.fecha} · {cita.horaInicio} · {cita.cliente} · {cita.servicio}
               </option>
             ))}
           </select>
         </div>
 
-        <div>
-          <label
-            htmlFor="insumo-producto"
-            className="mb-1 block text-sm font-semibold"
-          >
-            Producto/insumo *
-          </label>
-          <select
-            id="insumo-producto"
-            value={productoId}
-            onChange={(event) => setProductoId(event.target.value)}
-            required
-            disabled={guardando}
-            className={control}
-          >
-            <option value="">Selecciona un producto</option>
-            {productosDisponibles.map((producto) => (
-              <option key={producto.id} value={producto.id}>
-                {producto.nombre}
-              </option>
-            ))}
-          </select>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Productos e insumos</h2>
+            <button
+              type="button"
+              onClick={agregarProducto}
+              disabled={guardando}
+              className={`rounded-[10px] border border-[#F4D4E0] px-3 py-2 text-sm font-semibold text-[#B83A6E] hover:bg-[#FDF6F8] disabled:opacity-60 ${focus}`}
+            >
+              + Agregar producto
+            </button>
+          </div>
+
+          {productos.map((producto, indice) => (
+            <div
+              key={indice}
+              className="grid gap-3 rounded-xl border border-[#F4D4E0] p-3 sm:grid-cols-[minmax(0,1fr)_160px_auto]"
+            >
+              <div>
+                <label
+                  htmlFor={`insumo-producto-${indice}`}
+                  className="mb-1 block text-sm font-semibold"
+                >
+                  Producto/insumo *
+                </label>
+                <select
+                  id={`insumo-producto-${indice}`}
+                  value={producto.productoId}
+                  onChange={(event) =>
+                    actualizarProducto(indice, 'productoId', event.target.value)
+                  }
+                  required
+                  disabled={guardando}
+                  className={control}
+                >
+                  <option value="">Selecciona un producto</option>
+                  {productosDisponibles.map((opcion) => (
+                    <option key={opcion.id} value={opcion.id}>
+                      {opcion.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`insumo-cantidad-${indice}`}
+                  className="mb-1 block text-sm font-semibold"
+                >
+                  Cantidad *
+                </label>
+                <input
+                  id={`insumo-cantidad-${indice}`}
+                  type="number"
+                  min="0.01"
+                  max="99999999.99"
+                  step="0.01"
+                  value={producto.cantidad}
+                  onChange={(event) =>
+                    actualizarProducto(indice, 'cantidad', event.target.value)
+                  }
+                  required
+                  disabled={guardando}
+                  className={control}
+                />
+              </div>
+
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={() => quitarProducto(indice)}
+                  disabled={guardando || productos.length === 1}
+                  aria-label={`Quitar producto ${indice + 1}`}
+                  className={`min-h-11 rounded-[10px] border border-[#F4D4E0] px-3 text-sm font-semibold text-[#B3261E] hover:bg-[#FCE4E7] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div>
           <label
-            htmlFor="insumo-cantidad"
+            htmlFor="insumo-ficha-tecnica"
             className="mb-1 block text-sm font-semibold"
           >
-            Cantidad *
+            Ficha técnica
           </label>
-          <input
-            id="insumo-cantidad"
-            type="number"
-            min="0.01"
-            max="99999999.99"
-            step="0.01"
-            value={cantidad}
-            onChange={(event) => setCantidad(event.target.value)}
-            required
+          <textarea
+            id="insumo-ficha-tecnica"
+            value={fichaTecnica}
+            onChange={(event) => setFichaTecnica(event.target.value)}
+            maxLength={1000}
+            rows={3}
             disabled={guardando}
             className={control}
           />
@@ -165,26 +272,8 @@ const InsumosServiciosForm = ({
           </select>
         </div>
 
-        <div className="md:col-span-2">
-          <label
-            htmlFor="insumo-observaciones"
-            className="mb-1 block text-sm font-semibold"
-          >
-            Observaciones
-          </label>
-          <textarea
-            id="insumo-observaciones"
-            value={observaciones}
-            onChange={(event) => setObservaciones(event.target.value)}
-            maxLength={255}
-            rows={3}
-            disabled={guardando}
-            className={control}
-          />
-        </div>
-
         {error && (
-          <p role="alert" className="text-sm text-[#B3261E] md:col-span-2">
+          <p role="alert" className="text-sm text-[#B3261E]">
             {error}
           </p>
         )}
@@ -201,7 +290,7 @@ const InsumosServiciosForm = ({
         </button>
         <button
           type="submit"
-          disabled={guardando}
+          disabled={guardando || citasDisponibles.length === 0}
           className={`min-h-11 rounded-[10px] bg-[#B83A6E] px-5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 ${focus}`}
         >
           {guardando ? 'Guardando...' : 'Guardar asignación'}

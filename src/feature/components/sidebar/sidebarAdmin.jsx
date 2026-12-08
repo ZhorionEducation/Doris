@@ -58,7 +58,7 @@ const procesos = [
       'Categorías de servicios',
       'Gestión de servicios',
       'Ficha técnica',
-      'Insumos de servicios',
+      'Insumos de Agenda',
       'Asignación de empleados',
       'Agenda'
     ]
@@ -94,7 +94,7 @@ const rutas = {
   'Gestión de cotizaciones': '/cotizaciones',
   'Categorías de productos': '/categorias-productos',
   'Gestión de servicios': '/gestion-servicios',
-  'Insumos de servicios': '/insumos-servicios',
+  'Insumos de Agenda': '/insumos-servicios',
   'Ficha técnica': '/ficha-tecnica',
   'Asignación de empleados': '/asignacion-empleados',
   'Categoría de proveedores': '/categoria-proveedores',

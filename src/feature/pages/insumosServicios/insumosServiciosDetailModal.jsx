@@ -8,18 +8,33 @@ const Dato = ({ etiqueta, children }) => (
 )
 
 export const InsumosServiciosDetailModal = ({ registro, onClose }) => (
-  <Modal title="Detalle de insumo del servicio" onClose={onClose}>
+  <Modal title="Detalle de insumos de la cita" onClose={onClose}>
     <div className="space-y-5 p-4 text-[15px] text-[#3D2C33] md:p-6">
       <dl className="grid gap-4 sm:grid-cols-2">
-        <Dato etiqueta="Servicio">{registro.servicio}</Dato>
-        <Dato etiqueta="Insumo">{registro.insumo}</Dato>
-        <Dato etiqueta="Cantidad">{registro.cantidad}</Dato>
+        <Dato etiqueta="Cliente">{registro.cita.cliente}</Dato>
+        <Dato etiqueta="Fecha">{registro.cita.fecha}</Dato>
+        <Dato etiqueta="Hora">{registro.cita.horaInicio}</Dato>
+        <Dato etiqueta="Servicio de la cita">{registro.cita.servicio}</Dato>
         <Dato etiqueta="Estado">
           {registro.activo ? 'Activo' : 'Inactivo'}
         </Dato>
+
         <div className="sm:col-span-2">
-          <Dato etiqueta="Observaciones">
-            {registro.observaciones || 'Sin observaciones'}
+          <dt className="mb-1 text-[13px] text-[#6B5A64]">Productos e insumos</dt>
+          <dd>
+            <ul className="list-inside list-disc space-y-1">
+              {registro.productos.map((producto) => (
+                <li key={producto.productoId}>
+                  {producto.nombre} · Cantidad: {producto.cantidad}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Dato etiqueta="Ficha técnica">
+            {registro.fichaTecnica || 'Sin ficha técnica'}
           </Dato>
         </div>
       </dl>

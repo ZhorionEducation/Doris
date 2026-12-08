@@ -1,17 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from '../../../routers/utils/modal'
 import InsumosServiciosForm from './insumosServiciosForm'
 import { InsumosServiciosDetailModal } from './insumosServiciosDetailModal'
 import { InsumosServiciosEditModal } from './insumosServiciosEditModal'
 import { AccionesIconos } from '../../components/accionesIconos'
 
-const serviciosDisponibles = [
-  { codigo: 'SRV-001', nombre: 'Limpieza facial profunda' },
-  { codigo: 'SRV-002', nombre: 'Masaje relajante' },
-  { codigo: 'SRV-003', nombre: 'Masaje descontracturante' },
-  { codigo: 'SRV-004', nombre: 'Hidratación corporal' },
-  { codigo: 'SRV-005', nombre: 'Depilación con cera de piernas' },
-  { codigo: 'SRV-006', nombre: 'AAA' },
+const citasDisponibles = [
+  { id: 1, fecha: '01/11/2026', horaInicio: '09:00', cliente: 'Ana Rodríguez', servicio: 'Limpieza Facial Profunda' },
+  { id: 2, fecha: '01/11/2026', horaInicio: '10:30', cliente: 'Carlos Mejía', servicio: 'Masaje Relajante' },
+  { id: 3, fecha: '02/11/2026', horaInicio: '14:00', cliente: 'María Torres', servicio: 'Manicure Semipermanente' },
+  { id: 4, fecha: '03/11/2026', horaInicio: '11:00', cliente: 'Sofía Vargas', servicio: 'Depilación Láser' },
+  { id: 5, fecha: '04/11/2026', horaInicio: '16:00', cliente: 'Luis Herrera', servicio: 'Tratamiento Capilar' },
 ]
 
 const productosDisponibles = [
@@ -24,20 +23,8 @@ const productosDisponibles = [
   { id: 7, nombre: 'Cera depilatoria 500 g' },
 ]
 
-const insumosIniciales = [
-  { id: 1, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 1, insumo: 'Crema hidratante facial 250 ml', cantidad: 0.02, observaciones: '', activo: true },
-  { id: 2, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 3, insumo: 'Mascarilla de arcilla 1 kg', cantidad: 0.05, observaciones: '', activo: true },
-  { id: 3, servicioCodigo: 'SRV-002', servicio: 'Masaje relajante', productoId: 2, insumo: 'Aceite de almendras 500 ml', cantidad: 0.05, observaciones: '', activo: true },
-  { id: 4, servicioCodigo: 'SRV-002', servicio: 'Masaje relajante', productoId: 4, insumo: 'Toallas desechables x50', cantidad: 1, observaciones: '', activo: true },
-  { id: 5, servicioCodigo: 'SRV-003', servicio: 'Masaje descontracturante', productoId: 2, insumo: 'Aceite de almendras 500 ml', cantidad: 0.08, observaciones: '', activo: true },
-  { id: 6, servicioCodigo: 'SRV-003', servicio: 'Masaje descontracturante', productoId: 4, insumo: 'Toallas desechables x50', cantidad: 2, observaciones: '', activo: true },
-  { id: 7, servicioCodigo: 'SRV-004', servicio: 'Hidratación corporal', productoId: 1, insumo: 'Crema hidratante facial 250 ml', cantidad: 0.05, observaciones: '', activo: true },
-  { id: 8, servicioCodigo: 'SRV-005', servicio: 'Depilación con cera de piernas', productoId: 7, insumo: 'Cera depilatoria 500 g', cantidad: 0.2, observaciones: '', activo: true },
-  { id: 9, servicioCodigo: 'SRV-005', servicio: 'Depilación con cera de piernas', productoId: 4, insumo: 'Toallas desechables x50', cantidad: 1, observaciones: '', activo: true },
-  { id: 10, servicioCodigo: 'SRV-001', servicio: 'Limpieza facial profunda', productoId: 5, insumo: 'Aceite esencial de lavanda 30 ml', cantidad: 22, observaciones: 'www', activo: true },
-]
-
 const elementosPorPagina = 4
+const CLAVE_ALMACENAMIENTO = 'doris-insumos-agenda'
 
 const focus =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'
@@ -58,22 +45,34 @@ const Estado = ({ activo }) => (
 )
 
 export const InsumosServicios = () => {
-  const [insumos, setInsumos] = useState(insumosIniciales)
+  const [registros, setRegistros] = useState(() => {
+    const registrosGuardados = localStorage.getItem(CLAVE_ALMACENAMIENTO)
+    return registrosGuardados ? JSON.parse(registrosGuardados) : []
+  })
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState('Todos')
-  const [servicioFiltro, setServicioFiltro] = useState('Todos')
+  const [citaFiltro, setCitaFiltro] = useState('Todas')
   const [pagina, setPagina] = useState(1)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [insumoSeleccionado, setInsumoSeleccionado] = useState(null)
+  const [registroSeleccionado, setRegistroSeleccionado] = useState(null)
   const [modalActivo, setModalActivo] = useState(null)
+
+  useEffect(() => {
+    localStorage.setItem(
+      CLAVE_ALMACENAMIENTO,
+      JSON.stringify(registros)
+    )
+  }, [registros])
 
   const busquedaNormalizada = busqueda.trim().toLowerCase()
 
-  const insumosFiltrados = insumos.filter((registro) => {
+  const registrosFiltrados = registros.filter((registro) => {
     const texto = [
-      registro.servicio,
-      registro.insumo,
-      registro.observaciones,
+      registro.cita.cliente,
+      registro.cita.servicio,
+      registro.cita.fecha,
+      registro.fichaTecnica,
+      ...registro.productos.map((producto) => producto.nombre),
     ]
       .join(' ')
       .toLowerCase()
@@ -83,29 +82,33 @@ export const InsumosServicios = () => {
       estadoFiltro === 'Todos' ||
       (estadoFiltro === 'Activos' && registro.activo) ||
       (estadoFiltro === 'Inactivos' && !registro.activo)
-    const coincideServicio =
-      servicioFiltro === 'Todos' || registro.servicio === servicioFiltro
+    const coincideCita =
+      citaFiltro === 'Todas' || String(registro.citaId) === citaFiltro
 
-    return coincideTexto && coincideEstado && coincideServicio
+    return coincideTexto && coincideEstado && coincideCita
   })
 
   const totalPaginas = Math.max(
     1,
-    Math.ceil(insumosFiltrados.length / elementosPorPagina)
+    Math.ceil(registrosFiltrados.length / elementosPorPagina)
   )
   const paginaActual = Math.min(pagina, totalPaginas)
   const inicio = (paginaActual - 1) * elementosPorPagina
-  const fin = Math.min(inicio + elementosPorPagina, insumosFiltrados.length)
-  const insumosPagina = insumosFiltrados.slice(
+  const fin = Math.min(inicio + elementosPorPagina, registrosFiltrados.length)
+  const registrosPagina = registrosFiltrados.slice(
     inicio,
     inicio + elementosPorPagina
   )
 
-  const agregarInsumo = (nuevoInsumo) => {
-    setInsumos((actuales) => [
+  const citasSinAsignacion = citasDisponibles.filter(
+    (cita) => !registros.some((registro) => registro.citaId === cita.id)
+  )
+
+  const agregarRegistro = (nuevoRegistro) => {
+    setRegistros((actuales) => [
       ...actuales,
       {
-        ...nuevoInsumo,
+        ...nuevoRegistro,
         id: Math.max(0, ...actuales.map((registro) => registro.id)) + 1,
       },
     ])
@@ -114,34 +117,36 @@ export const InsumosServicios = () => {
   }
 
   const abrirModalAccion = (tipo, registro) => {
-    setInsumoSeleccionado(registro)
+    setRegistroSeleccionado(registro)
     setModalActivo(tipo)
   }
 
   const cerrarModalAccion = () => {
     setModalActivo(null)
-    setInsumoSeleccionado(null)
+    setRegistroSeleccionado(null)
   }
 
-  const actualizarInsumo = (registroActualizado) => {
-    setInsumos((actuales) =>
+  const actualizarRegistro = (registroActualizado) => {
+    setRegistros((actuales) =>
       actuales.map((registro) =>
-        registro.id === registroActualizado.id ? registroActualizado : registro
+        registro.id === registroActualizado.id
+          ? registroActualizado
+          : registro
       )
     )
     cerrarModalAccion()
   }
 
-  const desactivarInsumo = (registro) => {
+  const desactivarRegistro = (registro) => {
     if (
       !window.confirm(
-        `¿Deseas desactivar el insumo "${registro.insumo}" de "${registro.servicio}"?`
+        `¿Deseas desactivar los insumos de la cita de ${registro.cita.cliente}?`
       )
     ) {
       return
     }
 
-    setInsumos((actuales) =>
+    setRegistros((actuales) =>
       actuales.map((actual) =>
         actual.id === registro.id ? { ...actual, activo: false } : actual
       )
@@ -152,10 +157,10 @@ export const InsumosServicios = () => {
     <section className="mx-auto max-w-[1800px] space-y-6 px-6 py-8 text-[15px] text-[#3D2C33] md:px-10 md:py-10">
       <header>
         <h1 className="text-2xl font-bold leading-tight md:text-[28px]">
-          Insumos de servicios
+          Insumos de Agenda
         </h1>
         <p className="mt-1 max-w-[70ch] text-[#6B5A64]">
-          Administra los insumos y cantidades requeridos para cada servicio.
+          Administra los productos y cantidades utilizados en cada cita.
         </p>
       </header>
 
@@ -168,23 +173,25 @@ export const InsumosServicios = () => {
               setBusqueda(event.target.value)
               setPagina(1)
             }}
-            placeholder="Buscar por servicio o insumo"
-            aria-label="Buscar insumos de servicios"
+            placeholder="Buscar por cita, cliente o producto"
+            aria-label="Buscar insumos de agenda"
             className={`min-w-[200px] flex-1 ${control}`}
           />
 
           <select
-            value={servicioFiltro}
+            value={citaFiltro}
             onChange={(event) => {
-              setServicioFiltro(event.target.value)
+              setCitaFiltro(event.target.value)
               setPagina(1)
             }}
-            aria-label="Filtrar por servicio"
+            aria-label="Filtrar por cita"
             className={control}
           >
-            <option>Todos</option>
-            {serviciosDisponibles.map((servicio) => (
-              <option key={servicio.codigo}>{servicio.nombre}</option>
+            <option value="Todas">Cita: Todas</option>
+            {citasDisponibles.map((cita) => (
+              <option key={cita.id} value={cita.id}>
+                {cita.cliente} · {cita.fecha}
+              </option>
             ))}
           </select>
 
@@ -205,9 +212,10 @@ export const InsumosServicios = () => {
           <button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 ${focus}`}
+            disabled={citasSinAsignacion.length === 0}
+            className={`rounded-[10px] bg-[#B83A6E] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-50 ${focus}`}
           >
-            + Asignar insumo
+            + Asignar productos a cita
           </button>
         </div>
 
@@ -215,26 +223,36 @@ export const InsumosServicios = () => {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="text-[13px] font-semibold text-[#6B5A64]">
-                <th className={celda}>Servicio</th>
-                <th className={celda}>Insumo</th>
-                <th className={celda}>Cantidad</th>
-                <th className={celda}>Observaciones</th>
+                <th className={celda}>Cita</th>
+                <th className={celda}>Productos</th>
+                <th className={celda}>Ficha técnica</th>
                 <th className={celda}>Estado</th>
                 <th className={celda}>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {insumosPagina.map((registro) => (
+              {registrosPagina.map((registro) => (
                 <tr key={registro.id} className="hover:bg-[#FDF6F8]">
-                  <td className={`${celda} min-w-[170px] font-semibold`}>
-                    {registro.servicio}
+                  <td className={`${celda} min-w-[220px]`}>
+                    <p className="font-semibold">{registro.cita.cliente}</p>
+                    <p className="text-sm text-[#6B5A64]">
+                      {registro.cita.fecha} · {registro.cita.horaInicio}
+                    </p>
+                    <p className="text-sm text-[#6B5A64]">
+                      {registro.cita.servicio}
+                    </p>
                   </td>
-                  <td className={`${celda} min-w-[170px]`}>{registro.insumo}</td>
-                  <td className={`${celda} whitespace-nowrap tabular-nums`}>
-                    {registro.cantidad}
+                  <td className={`${celda} min-w-[220px]`}>
+                    <ul className="space-y-1">
+                      {registro.productos.map((producto) => (
+                        <li key={producto.productoId}>
+                          {producto.nombre} · Cantidad: {producto.cantidad}
+                        </li>
+                      ))}
+                    </ul>
                   </td>
                   <td className={`${celda} min-w-[180px]`}>
-                    {registro.observaciones || '—'}
+                    {registro.fichaTecnica || '—'}
                   </td>
                   <td className={`${celda} whitespace-nowrap`}>
                     <Estado activo={registro.activo} />
@@ -242,18 +260,18 @@ export const InsumosServicios = () => {
                   <td className={`${celda} whitespace-nowrap`}>
                     <AccionesIconos
                       active={registro.activo}
-                      label={`la asignación de ${registro.insumo}`}
+                      label={`los insumos de la cita de ${registro.cita.cliente}`}
                       onView={() => abrirModalAccion('detail', registro)}
                       onEdit={() => abrirModalAccion('edit', registro)}
-                      onDeactivate={() => desactivarInsumo(registro)}
+                      onDeactivate={() => desactivarRegistro(registro)}
                     />
                   </td>
                 </tr>
               ))}
-              {insumosFiltrados.length === 0 && (
+              {registrosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="px-4 py-8 text-center text-[#6B5A64]">
-                    No se encontraron insumos para servicios.
+                  <td colSpan="5" className="px-4 py-8 text-center text-[#6B5A64]">
+                    No hay insumos de agenda para mostrar.
                   </td>
                 </tr>
               )}
@@ -262,51 +280,61 @@ export const InsumosServicios = () => {
         </div>
 
         <div className="space-y-3 p-3 md:hidden">
-          {insumosPagina.map((registro) => (
+          {registrosPagina.map((registro) => (
             <article
               key={registro.id}
               className="rounded-xl border border-[#F4D4E0] p-3.5"
             >
               <header className="mb-2 flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-bold">{registro.servicio}</h2>
-                  <p className="text-sm text-[#6B5A64]">{registro.insumo}</p>
+                  <h2 className="font-bold">{registro.cita.cliente}</h2>
+                  <p className="text-sm text-[#6B5A64]">
+                    {registro.cita.fecha} · {registro.cita.horaInicio}
+                  </p>
+                  <p className="text-sm text-[#6B5A64]">
+                    {registro.cita.servicio}
+                  </p>
                 </div>
                 <Estado activo={registro.activo} />
               </header>
 
-              <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                <dt className="text-[#6B5A64]">Cantidad</dt>
-                <dd className="text-right">{registro.cantidad}</dd>
-              </dl>
+              <h3 className="mb-1 text-sm font-semibold">Productos</h3>
+              <ul className="mb-3 list-inside list-disc text-sm">
+                {registro.productos.map((producto) => (
+                  <li key={producto.productoId}>
+                    {producto.nombre} · Cantidad: {producto.cantidad}
+                  </li>
+                ))}
+              </ul>
 
               <p className="mb-3 text-sm text-[#6B5A64]">
-                {registro.observaciones || 'Sin observaciones'}
+                <span className="font-semibold">Ficha técnica:</span>{' '}
+                {registro.fichaTecnica || 'Sin ficha técnica'}
               </p>
 
               <AccionesIconos
                 mobile
                 active={registro.activo}
-                label={`la asignación de ${registro.insumo}`}
+                label={`los insumos de la cita de ${registro.cita.cliente}`}
                 onView={() => abrirModalAccion('detail', registro)}
                 onEdit={() => abrirModalAccion('edit', registro)}
-                onDeactivate={() => desactivarInsumo(registro)}
+                onDeactivate={() => desactivarRegistro(registro)}
               />
             </article>
           ))}
-          {insumosFiltrados.length === 0 && (
+          {registrosFiltrados.length === 0 && (
             <p className="py-6 text-center text-[#6B5A64]">
-              No se encontraron insumos para servicios.
+              No hay insumos de agenda para mostrar.
             </p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-[#6B5A64]">
           <span>
-            Mostrando {insumosFiltrados.length === 0 ? 0 : inicio + 1} a {fin} de{' '}
-            {insumosFiltrados.length} registros
+            Mostrando {registrosFiltrados.length === 0 ? 0 : inicio + 1} a {fin} de{' '}
+            {registrosFiltrados.length} citas
           </span>
-          <nav aria-label="Paginación de insumos" className="flex gap-1">
+          <nav aria-label="Paginación de insumos de agenda" className="flex gap-1">
             <button
               type="button"
               disabled={paginaActual === 1}
@@ -348,32 +376,32 @@ export const InsumosServicios = () => {
 
       {isCreateModalOpen && (
         <Modal
-          title="Asignar insumo a servicio"
+          title="Asignar productos a una cita"
           onClose={() => setIsCreateModalOpen(false)}
         >
           <InsumosServiciosForm
-            serviciosDisponibles={serviciosDisponibles}
+            citasDisponibles={citasSinAsignacion}
             productosDisponibles={productosDisponibles}
             onCancel={() => setIsCreateModalOpen(false)}
-            onSaved={agregarInsumo}
+            onSaved={agregarRegistro}
           />
         </Modal>
       )}
 
-      {modalActivo === 'detail' && insumoSeleccionado && (
+      {modalActivo === 'detail' && registroSeleccionado && (
         <InsumosServiciosDetailModal
-          registro={insumoSeleccionado}
+          registro={registroSeleccionado}
           onClose={cerrarModalAccion}
         />
       )}
 
-      {modalActivo === 'edit' && insumoSeleccionado && (
+      {modalActivo === 'edit' && registroSeleccionado && (
         <InsumosServiciosEditModal
-          registro={insumoSeleccionado}
-          serviciosDisponibles={serviciosDisponibles}
+          registro={registroSeleccionado}
+          citasDisponibles={citasDisponibles}
           productosDisponibles={productosDisponibles}
           onClose={cerrarModalAccion}
-          onSaved={actualizarInsumo}
+          onSaved={actualizarRegistro}
         />
       )}
     </section>
