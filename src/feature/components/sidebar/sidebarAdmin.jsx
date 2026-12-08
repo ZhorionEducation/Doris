@@ -57,9 +57,9 @@ const procesos = [
     items: [
       'Categorías de servicios',
       'Gestión de servicios',
-      'Ficha técnica',
+      
       'Insumos de Agenda',
-      'Asignación de agenda',
+      'Asignación de empleados',
       'Agenda'
     ]
   },
@@ -95,7 +95,7 @@ const rutas = {
   'Categorías de productos': '/categorias-productos',
   'Gestión de servicios': '/gestion-servicios',
   'Insumos de Agenda': '/insumos-citas',
-  'Asignación de agenda': '/asignacion-agenda',
+  'Asignación de empleados': '/asignacion-empleados',
   'Categoría de proveedores': '/categoria-proveedores',
   'Gestión de productos': '/productos',
   'Indicadores': '/indicadores',
