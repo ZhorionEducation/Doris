@@ -82,13 +82,13 @@ const procesos = [
 const rutas = {
   // Privilegios: '/privilegios',
   // Permisos: '/permisos',
-  Roles: '/roles',
+  'Roles': '/roles',
   'Gestión de usuarios': '/usuarios',
   'Gestión de compras': '/compras',
   'Gestión de pedidos': '/pedidos',
   'Gestión de proveedores': '/gestion-proveedores',
   'Categorías de servicios': '/categorias-servicios',
-  Agenda: '/agenda',
+  'Agenda': '/agenda',
   'Devoluciones y anulaciones': '/devoluciones-anulaciones',
   'Gestión de lotes': '/lotes',
   'Gestión de cotizaciones': '/cotizaciones',
@@ -99,6 +99,8 @@ const rutas = {
   'Asignación de empleados': '/asignacion-empleados',
   'Categoría de proveedores': '/categoria-proveedores',
   'Gestión de productos': '/productos',
+  'Indicadores': '/indicadores',
+
 }
 
 const focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6B4FA8]'

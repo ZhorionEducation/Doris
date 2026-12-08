@@ -154,7 +154,7 @@ export const DevolucionesAnulaciones = () => {
                 <th className="border-b border-[#F4D4E0] px-4 py-3">N.º doc. venta</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Producto ID</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Cant. devuelta</th>
-                <th className="border-b border-[#F4D4E0] px-4 py-3">Servicio ID</th>
+                <th className="border-b border-[#F4D4E0] px-4 py-3">Lote ID</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Estado</th>
                 <th className="border-b border-[#F4D4E0] px-4 py-3">Acciones</th>
               </tr>
@@ -262,11 +262,11 @@ export const DevolucionesAnulaciones = () => {
                 <input type="number" min="0" placeholder="0" className={`w-full ${control}`} />
               </div>
               <div className="space-y-1">
-                <label className="block text-sm font-semibold text-[#3D2C33]">Servicio ID</label>
+                <label className="block text-sm font-semibold text-[#3D2C33]">Lote ID</label>
                 <select className={`w-full ${control}`}>
-                  <option value="">Sin servicio</option>
-                  <option>Masaje Relajante</option>
-                  <option>Depilación Láser</option>
+                  <option value="">Sin lote</option>
+                  <option>Lote 001</option>
+                  <option>Lote 002</option>
                 </select>
               </div>
               <div className="space-y-1">
